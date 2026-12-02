@@ -447,7 +447,7 @@ const SESS = {
       {a:'rod_ext',b:'rueda',sup:true,rest:45,note:'Superserie: extensión con cada pierna y enseguida la rueda. Descansa 45 s al terminar.'},
     ]},
   velocidad:{name:'Velocidad y saltos',slot:'AM',time:'~45 min',pre:'Al aire libre y sin implementos: basta un pasto o una cancha plana. 15 min de calentamiento y técnica de carrera (skipping, talones, progresivos) antes de las aceleraciones.',items:['calentOut','acel','saltoAdel','frenar','saltoLat']},
-  carrera:{name:'Carrera y saltos',time:'~60 min',pre:'Al aire libre y sin implementos, en pasto o cancha plana. 15 min de calentamiento y técnica de carrera (skipping, talones, progresivos) antes de las aceleraciones, y 5 min de trote suave al final.',items:['amDom','amFon','amAbs','amHS','calentOut','acel','saltoAdel','frenar','frenado','interm']},
+  carrera:{name:'Carrera y saltos',time:'~60 min',pre:'Al aire libre y sin implementos, en pasto o cancha plana. Del calentamiento con rodilla pasas directo a las aceleraciones; las dos primeras, más suaves.',items:['amDom','amFon','amAbs','amHS','calentOut','acel','saltoAdel','frenar','frenado','interm']},
   piernaA:{name:'Pierna A',time:'~60 min',pre:'Pausa de 2–3 min en los dos primeros ejercicios y de 90 s en el resto.',items:['calent','pc','box','bulg','nordic','colgado']},
   aerobico:{name:'Aeróbico suave',time:'~45 min',items:['bici']},
   intermitente:{name:'Frenado e intermitente',slot:'AM',time:'~40 min',pre:'Al aire libre y sin implementos, en pasto o tierra. 5 min de trote suave antes y 5 min al final.',items:['calentOut','frenado','interm']},
@@ -494,7 +494,7 @@ const yearDay = s => s >= YEAR_START ? daysBetween(YEAR_START, s) + 1 : 0;
 const YEAR_DAYS = 365;
 const TEST_NOTE = {'2026-12-27':'5 km contra reloj en vez del fondo. Anota el tiempo en Progreso → Tests.', '2026-12-29':'día de tests. Anota cada resultado en Progreso → Tests.', '2026-12-30':'anota el mejor single de cada ejercicio en Progreso → Tests.'};
 const dayPlan = date => DAY_OVERRIDE[date] || (date < PLAN_CHANGE ? DAY_PLAN_OLD : DAY_PLAN_NEW)[parse(date).getDay()];
-const INTERM = {0:'2×7 min',1:'2×8 min',2:'3×6 min',3:'3×7 min',4:'3×8 min'};
+const INTERM = {0:'2×7 min',1:'4 min',2:'3×6 min',3:'3×7 min',4:'3×8 min'}; // semana 1: hizo 4 min el 2 dic
 const FONDO = {0:8,1:9,2:10,3:11,4:5}; // semana 4: el domingo 27 es el test de 5 km
 const CTYPES = [
   {k:'fondo',name:'Fondo largo',run:true},
