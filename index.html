@@ -608,6 +608,9 @@ function fixLocal(){
   }
   try { localStorage.setItem(FIX_KEY, '1'); } catch (e) {}
 }
+// Ejercicios que se quitan de un día puntual.
+const DAY_SKIP = {'2026-12-03_torsoB':['rod_ext','cuello','rod_trineo']};
+const keysFor = (date, sk) => SESS[sk].items.filter(k => !(DAY_SKIP[sessionId(date, sk)] || []).includes(k));
 const queues = new Map();
 const timers = new Map();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -730,7 +733,7 @@ function suggest(k, date){
 }
 function newSession(date, sk){
   const t = SESS[sk]; const items = {};
-  t.items.forEach(k => { items[k] = defaultItem(k, date); });
+  keysFor(date, sk).forEach(k => { items[k] = defaultItem(k, date); });
   return {date, key:sk, name:t.name, week:weekOf(date), items, knee:null, note:'', done:false};
 }
 function defaultItem(k, date){
@@ -922,7 +925,7 @@ function sessionHTML(date, sk, L){
   if (t.pre) h += `<p class="sess-pre">${esc(t.pre)}</p>`;
   let group = null;
   const ps = pairsOf(sk);
-  t.items.forEach(k => {
+  keysFor(date, sk).forEach(k => {
     const ex = EX[k], i = pairIdx(sk, k), p = ps[i];
     if (p && p.a === k) h += `<div class="pair"><div class="pair-head"><span class="label">Serie mezclada ${ABC[i]}</span><span>${esc(p.note)}</span></div>`;
     if (!ps.length && ex.group && ex.group !== group) h += `<div class="group"><span class="label">${esc(ex.group)}</span><span class="muted">~15–20 min</span></div>`;
@@ -934,7 +937,7 @@ function sessionHTML(date, sk, L){
   return h + '</div>';
 }
 function sessProgress(s, sk, date){
-  const keys = SESS[sk].items; const n = keys.filter(k => exDone(k, (s.items || {})[k], date)).length;
+  const keys = keysFor(date, sk); const n = keys.filter(k => exDone(k, (s.items || {})[k], date)).length;
   return `<span class="prog${n === keys.length ? ' full' : ''}">${n}/${keys.length}</span>`;
 }
 function exBadge(k, it, date){
