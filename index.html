@@ -404,7 +404,7 @@ const EX = {
   zanc:{name:'Zancada inversa',kind:'load',sets:3,reps:6,repsLabel:'6 por lado',start:20,step:2,rest:90,knee:true,note:'Carga total de las dos mancuernas.',sub:'split squat estático con apoyo'},
   granjero:{name:'Paseo del granjero a una mano',kind:'load',sets:3,reps:20,repsLabel:'20 m por lado',repsUnit:'m',start:24,step:0,rest:60,note:'Pesado, tronco recto.'},
   militar:{name:'Press militar estricto',short:'Militar',kind:'load',sets:4,reps:5,rir:3,start:37.5,step:1.25,rest:120,lift:true},
-  supinas:{name:'Dominadas supinas',kind:'reps',sets:3,reps:6,repsLabel:'6–8',rest:90,note:'Peso corporal, bajando en 3 s.'},
+  supinas:{name:'Dominadas supinas con lastre',short:'Supinas +kg',kind:'added',sets:3,reps:6,repsLabel:'6–8',start:20,step:1.25,rest:90,note:'Lastre: mancuerna entre los pies o mochila con discos. Bajando en 3 s.'},
   fondos:{name:'Fondos lastrados',short:'Fondos +kg',kind:'added',sets:4,reps:5,repsLabel:'5–6',rir:2,start:7.5,step:2.5,rest:120,lift:true,note:'Mancuerna entre las rodillas o mochila con discos.'},
   pallof:{name:'Pallof press',short:'Pallof',kind:'load',sets:3,reps:12,repsLabel:'12 por lado',start:10,step:2.5,rest:60,note:'Peso ajustable en la polea. Tronco quieto, sin girar.'},
   curl:{name:'Curl de bíceps',short:'Curl',kind:'load',sets:3,reps:12,rir:2,start:10,step:1,rest:60,note:'Peso ajustable. Sube controlado y baja en 2–3 s.'},
@@ -594,6 +594,19 @@ function purgeLocal(){
   const o = Local.read();
   ['sessions','checkins','cardio','tests'].forEach(col => { const m = o[col]; if (!m) return; Object.keys(m).forEach(id => { const d = (m[id] && m[id].date) || String(id).slice(0, 10); if (d < PURGE_BEFORE) delete m[id]; }); });
   Local.write(o);
+}
+// Corrección del 3 dic (Torso B): supinas con +20 kg y se quita lo anotado después del Pallof press.
+const FIX_KEY = 'bitacora-fix-torsoB-2026-12-03';
+function fixLocal(){
+  try { if (localStorage.getItem(FIX_KEY) === '1') return; } catch (e) { return; }
+  const o = Local.read(); const s = o.sessions && o.sessions['2026-12-03_torsoB'];
+  if (s && s.items) {
+    const it = s.items.supinas;
+    if (it && it.sets) it.sets.forEach(x => { x.kg = 20; });
+    ['rod_ext','cuello','rod_trineo'].forEach(k => { delete s.items[k]; });
+    Local.write(o);
+  }
+  try { localStorage.setItem(FIX_KEY, '1'); } catch (e) {}
 }
 const queues = new Map();
 const timers = new Map();
@@ -1603,6 +1616,7 @@ function subscribe(col){
 }
 async function init(){
   purgeLocal();
+  fixLocal();
   S.date = defaultDate(); S.sessIdx = defaultSlot(S.date); S.view = viewFromHash();
   render();
   const cl = window.claude;
