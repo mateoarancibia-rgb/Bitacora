@@ -383,6 +383,7 @@ const EX = {
   cuello:{name:'Cuello isométrico',kind:'check',label:'4 direcciones · 2×15 s cada una, empujando al 50%'},
   rod_ext:{name:'Extensión de rodilla a una pierna',kind:'leftright',sets:3,reps:10,repsLabel:'10–12',rest:60,group:GROUP_KNEE,note:'Rango cómodo, bajando en 3 s. Anota la serie más pesada de cada pierna.'},
   rod_step:{name:'Step-down lateral',kind:'check',label:'3×8 por lado desde cajón de 15–20 cm, bajando en 3 s',group:GROUP_KNEE},
+  rod_eliptica:{name:'Bicicleta elíptica',kind:'check',label:'4 min seguidos, a ritmo suave',group:GROUP_KNEE},
   rod_trineo:{name:'Caminata hacia atrás en cinta',kind:'check',label:'4 min seguidos, con inclinación suave',group:GROUP_KNEE},
   rod_cph:{name:'Plancha Copenhagen',kind:'check',label:'2×20 s por lado',group:GROUP_KNEE},
   rod_gem:{name:'Gemelos, pierna recta y flexionada',kind:'check',label:'4 series de 12–15: 2 con la pierna recta y 2 flexionada',group:GROUP_KNEE},
@@ -409,7 +410,7 @@ const EX = {
   fondos:{name:'Fondos lastrados',short:'Fondos +kg',kind:'added',sets:4,reps:5,repsLabel:'5–6',rir:2,start:7.5,step:2.5,rest:120,lift:true,note:'Mancuerna entre las rodillas o mochila con discos.'},
   pallof:{name:'Pallof press',short:'Pallof',kind:'load',sets:3,reps:12,repsLabel:'12 por lado',start:10,step:2.5,rest:60,note:'Peso ajustable en la polea. Tronco quieto, sin girar.'},
   curl:{name:'Curl de bíceps',short:'Curl',kind:'load',sets:3,reps:12,rir:2,start:10,step:1,rest:60,note:'Peso ajustable. Sube controlado y baja en 2–3 s.'},
-  curlM:{name:'Curl martillo',short:'Martillo',kind:'load',sets:3,reps:12,rir:2,start:8,step:1,rest:60,note:'Peso ajustable. Agarre neutro, sin balancear el torso.'},
+  curlM:{name:'Curl de bíceps',short:'Curl',kind:'load',sets:3,reps:12,rir:2,start:10,step:1,rest:60,note:'Peso ajustable. Sube controlado y baja en 2–3 s, sin balancear el torso.'},
   fondo:{name:'Fondo largo suave',kind:'cardio',ctype:'fondo',note:'A ritmo de conversación, pasos cortos, en tierra o pasto si puedes.',knee:true,sub:'bici o elíptica, el mismo tiempo'},
   rmSq:{name:'Sentadilla: RM técnico',kind:'load',sets:5,reps:1,repsLabel:'5 → 3 → 2 → 1 → 1',rest:300,fixed:true,knee:true,note:'A paralelo como mucho y con barras de seguridad.',sub:'hoy no: solo banca'},
   rmBp:{name:'Banca: RM técnico',kind:'load',sets:5,reps:1,repsLabel:'5 → 3 → 2 → 1 → 1',rest:300,fixed:true,note:'Con alguien que te asista.'},
@@ -596,7 +597,9 @@ function purgeLocal(){
   ['sessions','checkins','cardio','tests'].forEach(col => { const m = o[col]; if (!m) return; Object.keys(m).forEach(id => { const d = (m[id] && m[id].date) || String(id).slice(0, 10); if (d < PURGE_BEFORE) delete m[id]; }); });
   Local.write(o);
 }
-const keysFor = (date, sk) => SESS[sk].items;
+// Cambios de ejercicio de un día puntual (fecha_sesión: {ejercicio: reemplazo}).
+const DAY_SWAP = {'2026-12-08_torsoA':{rod_trineo:'rod_eliptica'}};
+const keysFor = (date, sk) => { const w = DAY_SWAP[sessionId(date, sk)]; return w ? SESS[sk].items.map(k => w[k] || k) : SESS[sk].items; };
 const queues = new Map();
 const timers = new Map();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
