@@ -386,7 +386,7 @@ const EX = {
   rod_eliptica:{name:'Bicicleta elíptica',kind:'check',label:'4 min seguidos, a ritmo suave',group:GROUP_KNEE},
   rod_trineo:{name:'Caminata hacia atrás en cinta',kind:'check',label:'4 min seguidos, con inclinación suave',group:GROUP_KNEE},
   rod_cph:{name:'Plancha Copenhagen',kind:'check',label:'2×20 s por lado',group:GROUP_KNEE},
-  rod_gem:{name:'Gemelos, pierna recta y flexionada',kind:'check',label:'4 series de 12–15: 2 con la pierna recta y 2 flexionada',group:GROUP_KNEE},
+  rod_gem3:{name:'Gemelos con la pierna recta',short:'Gemelos',kind:'load',sets:3,reps:15,repsLabel:'12–15',start:20,step:2.5,rest:60,group:GROUP_KNEE,note:'Solo con la rodilla extendida (de pie, en escalón). Sube rápido, pausa 1 s arriba y baja en 3 s hasta estirar bien.'},
   acel:{name:'Aceleraciones en plano',kind:'count',target:6,target3:8,unit:'repeticiones de 15–20 m',note:'Al 90–95%, volviendo caminando + 1 min. Las dos primeras, más suaves.',knee:true,sub:'6×20 m de marcha técnica, rodilla arriba y sin saltar'},
   cajon:{name:'Saltos al cajón',kind:'height',sets:4,reps:3,rest:60,note:'Bajando caminando. Cae suave y estable.',knee:true,sub:'se saltan hoy'},
   frenar:{name:'Caer y frenar',kind:'check',label:'2×5 saltos cortos al frente, cayendo en silencio y sosteniendo 2 s con la rodilla alineada',knee:true,sub:'se salta hoy'},
@@ -408,7 +408,7 @@ const EX = {
   militar:{name:'Press militar estricto',short:'Militar',kind:'load',sets:4,reps:5,rir:3,start:37.5,step:1.25,rest:120,lift:true},
   supinas:{name:'Dominadas supinas con lastre',short:'Supinas +kg',kind:'added',sets:3,reps:6,repsLabel:'6–8',start:20,step:1.25,rest:90,note:'Lastre: mancuerna entre los pies o mochila con discos. Bajando en 3 s.'},
   fondos:{name:'Fondos lastrados',short:'Fondos +kg',kind:'added',sets:4,reps:5,repsLabel:'5–6',rir:2,start:7.5,step:2.5,rest:120,lift:true,note:'Mancuerna entre las rodillas o mochila con discos.'},
-  pallof:{name:'Pallof press',short:'Pallof',kind:'load',sets:3,reps:12,repsLabel:'12 por lado',start:10,step:2.5,rest:60,note:'Peso ajustable en la polea. Tronco quieto, sin girar.'},
+  pallof:{name:'Pallof press con banda',short:'Pallof',kind:'reps',sets:3,reps:12,repsLabel:'12 por lado',rest:60,note:'Con banda elástica anclada a un poste, a la altura del pecho. Ajusta la resistencia con la banda o alejándote. Tronco quieto, sin girar.'},
   curl:{name:'Curl de bíceps',short:'Curl',kind:'load',sets:3,reps:12,rir:2,start:10,step:1,rest:60,note:'Peso ajustable. Sube controlado y baja en 2–3 s.'},
   curlM:{name:'Curl de bíceps',short:'Curl',kind:'load',sets:3,reps:12,rir:2,start:10,step:1,rest:60,note:'Peso ajustable. Sube controlado y baja en 2–3 s, sin balancear el torso.'},
   fondo:{name:'Fondo largo suave',kind:'cardio',ctype:'fondo',note:'A ritmo de conversación, pasos cortos, en tierra o pasto si puedes.',knee:true,sub:'bici o elíptica, el mismo tiempo'},
@@ -437,13 +437,13 @@ const EX = {
   cierreC:{name:'Movilidad y caminata',kind:'check',label:'20 min de movilidad + 20 min de caminata o bici suave. Mañana es el día de RM.'},
   saltoAdel:{name:'Salto largo a pies juntos',kind:'reps',sets:4,reps:3,repsLabel:'3 saltos',rest:90,note:'Desde quieto, cae en silencio y queda estable antes del siguiente.',knee:true,sub:'se saltan hoy'},
 };
-const KNEE_MINI = ['rod_ext','rod_step','rod_trineo','rod_cph','rod_gem'];
+const KNEE_MINI = ['rod_ext','rod_step','rod_trineo','rod_cph','rod_gem3'];
 const SESS = {
   torsoA:{name:'Torso A',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…) y la rodilla se trabaja en las pausas del torso.',
-    items:['calent','banca','rod_step','dom_lastre','rod_gem','remo','rod_cph','curlM','vuelos','rod_ext','rueda','cuello','rod_trineo'],
+    items:['calent','banca','rod_step','dom_lastre','rod_gem3','remo','rod_cph','curlM','vuelos','rod_ext','rueda','cuello','rod_trineo'],
     pairs:[
       {a:'banca',b:'rod_step',note:'El step-down va en las pausas de la banca.'},
-      {a:'dom_lastre',b:'rod_gem',note:'Los gemelos van en las pausas de las dominadas.'},
+      {a:'dom_lastre',b:'rod_gem3',note:'Los gemelos van en las pausas de las dominadas.'},
       {a:'remo',b:'rod_cph',note:'La Copenhagen va en las pausas del remo.'},
       {a:'curlM',b:'vuelos',sup:true,rest:45,note:'Superserie: curl y enseguida vuelos, sin pausa entre ellos. Descansa 45 s al terminar los dos.'},
       {a:'rod_ext',b:'rueda',sup:true,rest:45,note:'Superserie: extensión con cada pierna y enseguida la rueda. Descansa 45 s al terminar.'},
@@ -455,13 +455,12 @@ const SESS = {
   intermitente:{name:'Frenado e intermitente',slot:'AM',time:'~40 min',pre:'Al aire libre y sin implementos, en pasto o tierra. 5 min de trote suave antes y 5 min al final.',items:['calentOut','frenado','interm']},
   bisagra:{name:'Pierna B',time:'~60 min',items:['calent','snatch','pp','rdl','hip','granjero']},
   torsoB:{name:'Torso B',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…) y la rodilla se trabaja en las pausas del torso.',
-    items:['calent','militar','rod_step','supinas','rod_cph','fondos','rod_gem','curl','pallof','rod_ext','cuello','rod_trineo'],
+    items:['calent','militar','rod_step','supinas','rod_cph','fondos','rod_gem3','curl','pallof'],
     pairs:[
       {a:'militar',b:'rod_step',note:'El step-down va en las pausas del militar.'},
       {a:'supinas',b:'rod_cph',note:'La Copenhagen va en las pausas de las dominadas.'},
-      {a:'fondos',b:'rod_gem',note:'Los gemelos van en las pausas de los fondos.'},
+      {a:'fondos',b:'rod_gem3',note:'Los gemelos van en las pausas de los fondos.'},
       {a:'curl',b:'pallof',sup:true,rest:45,note:'Superserie: curl y enseguida Pallof, sin pausa entre ellos. Descansa 45 s al terminar los dos.'},
-      {a:'rod_ext',b:'cuello',note:'El cuello va entre las series de extensión.'},
     ]},
   fondo:{name:'Fondo largo',time:'',items:['fondo']},
   libre:{name:'Descanso',time:'',items:[]},
