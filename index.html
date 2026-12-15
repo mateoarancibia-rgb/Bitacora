@@ -374,7 +374,7 @@ const EX = {
   calent:{name:'Calentamiento con rodilla',kind:'check',label:'5 min de rolleo · extensión terminal con banda 2×15 · española 3×30–45 s · tibial 2×15 · plancha lateral 2×20 s'},
   calentOut:{name:'Calentamiento con rodilla, sin implementos',kind:'check',label:'4 min trote suave · sentadilla isométrica en pared o árbol 3×30–45 s · tibial con la espalda en la pared 2×15 · plancha lateral 2×20 s'},
   banca:{name:'Press banca',short:'Banca',kind:'load',sets:4,reps:5,rir:1,start:80,step:2.5,rest:120,lift:true},
-  dom_lastre:{name:'Dominadas lastradas',short:'Dominadas +kg',kind:'added',sets:4,reps:5,rir:1,start:20,step:1.25,rest:120,lift:true,note:'Lastre: mancuerna entre los pies o mochila con discos.'},
+  dom_lastre:{name:'Dominadas lastradas',short:'Dominadas +kg',kind:'added',sets:3,reps:5,rir:1,start:20,step:1.25,rest:120,lift:true,note:'Lastre: mancuerna entre los pies o mochila con discos.'},
   remo:{name:'Remo con barra',kind:'load',sets:3,reps:8,rir:2,start:60,step:2.5,rest:90},
   vuelos:{name:'Vuelos posteriores',kind:'load',sets:3,reps:12,repsLabel:'12–15',start:10,step:0,rest:60},
   rueda:{name:'Rueda abdominal',kind:'reps',sets:3,reps:6,repsLabel:'6–10',rest:60,note:'Sin arquear la espalda baja.'},
@@ -438,7 +438,7 @@ const EX = {
 const KNEE_MINI = ['rod_ext','rod_step','rod_trineo','rod_cph','rod_gem3'];
 const SESS = {
   torsoA:{name:'Torso A',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…) y la rodilla se trabaja en las pausas del torso.',
-    items:['calent','banca','rod_step','dom_lastre','rod_gem3','remo','rod_cph','curlM','vuelos','rod_ext','rueda','cuello','rod_trineo'],
+    items:['calent','banca','rod_step','dom_lastre','rod_gem3','remo','rod_cph','curlM','vuelos','rod_ext','rueda'],
     pairs:[
       {a:'banca',b:'rod_step',note:'El step-down va en las pausas de la banca.'},
       {a:'dom_lastre',b:'rod_gem3',note:'Los gemelos van en las pausas de las dominadas.'},
