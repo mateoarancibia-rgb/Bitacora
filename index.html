@@ -81,7 +81,7 @@ main{padding-block:16px calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 40p
 
 /* Pestañas */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.tabrow{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabrow{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tabh);color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;letter-spacing:.02em}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -320,9 +320,12 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 .nu-top small{font-weight:500;color:var(--muted);font-size:13px}
 .nu-bar{height:10px;border-radius:6px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
 .nu-bar i{display:block;height:100%;background:var(--accent)}
-.run-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.run-row>span,.run-row>label{font-weight:600;font-size:15px}
-.run-row .stepper.mini{flex:0 1 190px}
+.run-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.run-row>span,.run-row>label{flex:1 1 0;min-width:0;font-weight:600;font-size:15px;line-height:1.25}
+.run-row .stepper.mini{flex:0 0 190px}
+.daybtn{justify-content:flex-start;text-align:left;gap:12px;width:100%;padding:9px 14px;line-height:1.25}
+.daybtn b{flex:none;min-width:50px}
+.daybtn span{font-weight:500}
 .chip-ed{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 </style>
 </head>
@@ -380,7 +383,10 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
+const APP_V = 'v51';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-25';      // día 1: playa
+const PREVIA = '2026-12-24';          // víspera: sin sesión, solo muestra lo que viene
+const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
 const PLAN_DAYS = 372;
 const WEEK1 = '2026-12-28';           // lunes de la semana 1 (tests dentro de sesiones completas)
@@ -453,8 +459,8 @@ Object.assign(EX, {
   acel6:{name:'Aceleraciones',kind:'count',target:6,unit:'repeticiones de 15–20 m',note:'Al 85–90 %, volviendo caminando. Las dos primeras, más suaves.',knee:true,sub:'6×20 m de marcha técnica, rodilla arriba y sin saltar'},
   acel4:{name:'Aceleraciones',kind:'count',target:4,unit:'aceleraciones de 60–80 m',note:'Progresivas, hasta el 85–90 %: sin sprint total.'},
   /* Playa */
-  plTrote:{name:'Trote suave de 20 min',kind:'cardio',ctype:'suave',presc:'4 min de trote y 1 de caminata · esfuerzo 3–4 de 10',note:'Sobre arena firme y plana (la húmeda), sin pendiente de lado. Evita la arena blanda.',knee:true,sub:'caminata de 30 min en vez de trote'},
-  plTrote2:{name:'Trote suave de 20 a 25 min',kind:'cardio',ctype:'suave',presc:'4 min de trote y 1 de caminata · esfuerzo 3–4 de 10',note:'Sobre arena firme y plana, igual que ayer.',knee:true,sub:'caminata de 30 min en vez de trote'},
+  plTrote:{name:'Trote suave',kind:'cardio',ctype:'suave',run:'playa',note:'Sobre arena firme y plana (la húmeda), sin pendiente de lado. Evita la arena blanda.',knee:true,sub:'caminata de 30 min en vez de trote'},
+  plTrote2:{name:'Trote suave',kind:'cardio',ctype:'suave',run:'playa',plus:5,note:'Sobre arena firme y plana, igual que ayer.',knee:true,sub:'caminata de 30 min en vez de trote'},
   plFlex:{name:'Flexiones',kind:'reps',sets:4,reps:15,repsLabel:'a 2 del fallo',rest:60,note:'Deja 2 repeticiones antes del fallo en cada serie.'},
   plFlexPies:{name:'Flexiones con los pies elevados',kind:'reps',sets:4,reps:12,repsLabel:'a 2 del fallo',rest:60,note:'Pies sobre una banca o una silla firme. Deja 2 repeticiones antes del fallo.'},
   plPica:{name:'Flexiones en pica',kind:'reps',sets:3,reps:8,rest:60},
@@ -534,6 +540,7 @@ const SESS = {
 };
 /* ---------------- Plan 2027: sesiones ---------------- */
 Object.assign(SESS, {
+  previa27:{name:'Víspera del plan',slot:'Plan 2027',rest:true,previa:true,time:'',items:[]},
   /* Playa (25–27 dic) */
   pl25:{name:'Playa: trote y circuito',time:'~45 min',pre:'Sin gimnasio: trote suave y peso corporal. Sin saltos, sprints, pistol squat ni bajadas a una pierna.',items:['plTrote','plFlex','plPica','plPlancha','plPuente','plCurl']},
   pl26:{name:'Playa: trote y circuito',time:'~45 min',pre:'Igual que ayer, con las flexiones con los pies elevados. Sin saltos ni sprints.',items:['plTrote2','plFlexPies','plPica','plPlLat','plDead','plCurl','plDomBarra']},
@@ -550,7 +557,8 @@ Object.assign(SESS, {
   w1piernaB:{name:'Pierna B: 1RM de peso muerto',time:'~75 min',pre:'Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y granjero con una serie menos.',
     items:['kneeBlock','rmDl','rdl','hip','granjero'],
     over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2},granjero:{sets:2}}},
-  w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes. Si tu gimnasio cierra por Año Nuevo, haz el circuito de la playa y los fondos pasan al primer Torso B posible.',
+  w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa. Sin flexiones, para que hombros y tríceps lleguen frescos al 1RM de fondos, que pasa a mañana con el Torso B.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
+  w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el sábado porque el viernes 1 el gimnasio está cerrado. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
     items:['calHom','militar','supinas','bancaP','remoM','rmFon','curlB','pallof'],
     over:{militar:{sets:3,reps:5,s27:45},supinas:{sets:2,reps:7,repsLabel:'6–8',s27:15},bancaP:{sets:2},remoM:{sets:2},curlB:{sets:2},pallof:{sets:2}},
     pairs:[{a:'militar',b:'supinas',note:'Alterna una serie de militar con una de supinas, y descansa.'},{a:'bancaP',b:'remoM',note:'Alterna una serie de banca con pausa con una de remo, y descansa.'}]},
@@ -623,10 +631,10 @@ function restAfter(sk, k, ex){
 const DAY_PLAN_OLD = {0:['fondo'],1:['torsoA'],2:['velocidad','piernaA'],3:['aerobico'],4:['intermitente','bisagra'],5:['torsoB'],6:['libre']};
 const PLAN_CHANGE = '2026-11-05'; // desde aquí: una sesión por día
 const DAY_PLAN_NEW = {0:['fondo'],1:['piernaA'],2:['torsoA'],3:['carrera'],4:['torsoB'],5:['bisagra'],6:['libre']};
-const DAY_OVERRIDE = {'2026-12-23':['bisagra'], '2026-12-24':['carrera']};   // últimos días del reto de 17 días
+const DAY_OVERRIDE = {'2026-12-23':['bisagra']};   // último día del reto anterior
 /* ---------------- Plan 2027: calendario y reglas ---------------- */
 const PLAYA_DAYS = {'2026-12-25':['pl25'], '2026-12-26':['pl26'], '2026-12-27':['pl27']};
-const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['calis27'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1torsoB'], '2027-01-02':['tirada27','brazos27'], '2027-01-03':['desc27']};
+const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['calis27'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano'], '2027-01-02':['w1torsoB'], '2027-01-03':['desc27']};
 const PRE_DAYS = {0:['desc27'], 1:['vel27','piernaA27'], 2:['suave27','torsoA27'], 3:['calis27'], 4:['calidad27','piernaB27'], 5:['torsoB27'], 6:['tirada27','brazos27']};
 const SEM14_DAYS = {0:['dia21k'], 1:['s14Sq','cancha27'], 2:['cancha27'], 3:['s14Cal','clubCorto'], 4:['cancha27'], 5:['s14Act'], 6:['s14Sab']};
 function clubStart(){ const c = S.settings && S.settings.clubStart; return validDate(c) ? mondayOf(c) : CLUB_DEFAULT; }
@@ -650,15 +658,27 @@ function clubDay(date, dow, ph){
   if (dow === 5) return ['clubCorto'];
   return match ? ['partido27'] : (before ? ['tirada27'] : ['desc27']);
 }
-function dayPlan(date){
-  if (DAY_OVERRIDE[date]) return DAY_OVERRIDE[date];
-  if (date < PLAN_START) return (date < PLAN_CHANGE ? DAY_PLAN_OLD : DAY_PLAN_NEW)[parse(date).getDay()];
+/* Días cambiados por el usuario: settings.swap = {fecha: fecha de la que toma las sesiones}, dentro de la misma semana.
+   La práctica del club, el partido y el 21K no se mueven. */
+const FIXED = ['cancha27','partido27','dia21k'];
+const planSrc = date => { const s = S.settings.swap && S.settings.swap[date]; return s && validDate(s) && s >= PLAN_START && mondayOf(s) === mondayOf(date) ? s : date; };
+function basePlan(date){
   const ph = phaseOf(date), dow = parse(date).getDay();
   if (ph === 'playa') return PLAYA_DAYS[date];
   if (ph === 'sem1') return WEEK1_DAYS[date];
   if (ph === 'sem14') return SEM14_DAYS[dow];
   if (ph === 'pre') return PRE_DAYS[dow];
   return clubDay(date, dow, ph);
+}
+const movable = date => basePlan(date).filter(k => !FIXED.includes(k) && k !== 'desc27');
+function dayPlan(date){
+  if (date === PREVIA) { const id = sessionId(date, 'carrera'); return S.sessions.has(id) || S.drafts.has(id) ? ['previa27','carrera'] : ['previa27']; }
+  if (DAY_OVERRIDE[date]) return DAY_OVERRIDE[date];
+  if (date < PLAN_START) return (date < PLAN_CHANGE ? DAY_PLAN_OLD : DAY_PLAN_NEW)[parse(date).getDay()];
+  const own = basePlan(date), src = planSrc(date);
+  if (src === date) return own;
+  const out = movable(src).concat(own.filter(k => FIXED.includes(k)));
+  return out.length ? out : ['desc27'];
 }
 const PHASE_NAME = {playa:'playa', sem1:'tests', pre:'pretemporada', club:'club', sem14:'afinación del 21K', post21k:'semana liviana'};
 function weekLabel(date){
@@ -673,11 +693,17 @@ const DAY_NOTE = {
   '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2.',
   '2026-12-29':'1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
   '2026-12-31':'1RM de peso muerto: bloque de rodilla, rampa y hasta 3 intentos. Si la rodilla pasa de 3/10, corta.',
-  '2027-01-01':'Si tu gimnasio cierra por Año Nuevo, haz el circuito de la playa; los fondos con lastre pasan al primer Torso B posible.',
+  '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va el trote de la semana y un circuito corto sin pesas.',
   '2027-02-20':'5K de control: reemplaza la tirada larga. Con ese tiempo fijo el ritmo del 21K; anótalo en Progreso → Tests.',
   '2027-04-03':'Probablemente hay partido hoy. No recomiendo juntarlo con el 21K de mañana: lo más sensato es saltarlo; si juegas, el 21K va sin meta de tiempo y con las piernas cargadas.',
   '2027-04-04':'¡Hoy es el 21K de Viña! Terminar cómodo y sin dolor, con pausas de caminata si hacen falta.',
 };
+const NOTE_FIJA = ['2026-12-25','2027-01-01','2027-04-03','2027-04-04'];   // avisos de la fecha, no de la sesión
+function noteFor(date){
+  const src = planSrc(date);
+  if (src === date || NOTE_FIJA.includes(date)) return DAY_NOTE[date];
+  return NOTE_FIJA.includes(src) ? '' : DAY_NOTE[src];
+}
 const WEEK_NOTE = {
   '2027-01-18':'Semana 4, liviana: menos series y menos kilos para absorber las tres semanas anteriores.',
   '2027-02-15':'Semana 8, liviana y de prueba: en cada básico agrega una última serie de 3 repeticiones con 1 en reserva; con ella se recalcula el 1RM desde la semana 9.',
@@ -688,6 +714,7 @@ const WEEK_NOTE = {
 };
 /* Carrera: km de la semana, tirada larga y calidad (lunes → plan). Se editan desde la pestaña Trote. */
 const RUN_PLAN = {
+  '2026-12-21':{km:6,  long:0, fixedLong:true, easy:20},
   '2026-12-28':{km:4,  long:4},
   '2027-01-04':{km:10, long:5},
   '2027-01-11':{km:12, long:6},
@@ -734,11 +761,17 @@ function qKey(date){
 }
 function runPresc(ex, date){
   const wk = planWeek(date), rp = runPlan(mondayOf(date)) || {}, rw = wk >= 2 && wk <= 4;
+  if (ex.run === 'playa') {
+    if (rp.easy === 0) return 'Hoy sin trote: camina 30 min';
+    const e = rp.easy || 20; return `${fmt(e)}${ex.plus ? ` a ${fmt(e + ex.plus)}` : ''} min: 4 de trote y 1 de caminata · esfuerzo 3–4 de 10`;
+  }
   if (ex.run === 'tirada') {
-    if (wk === 1) return `Trote continuo de 25 min a ritmo cómodo (≈ ${fmt(rp.long)} km): mide la distancia`;
+    if (rp.long === 0) return 'Sin tirada larga esta semana: descansa o camina 30 min';
+    if (wk === 1 && rp.long === 4) return 'Trote continuo de 25 min a ritmo cómodo (≈ 4 km): mide la distancia';
+    if (wk === 1) return `${fmt(rp.long)} km a ritmo cómodo`;
     return `${fmt(rp.long)} km a esfuerzo 4–5 de 10${rw ? ' · 4 min de trote y 1 de caminata' : ''}`;
   }
-  if (ex.run === 'suave') return `${fmt(rp.easy || 25)} min a esfuerzo 3–4 de 10${rw ? ' · 4 min de trote y 1 de caminata' : ''}`;
+  if (ex.run === 'suave') return rp.easy === 0 ? 'Sin trote suave esta semana: descansa o camina 20 min' : `${fmt(rp.easy || 25)} min a esfuerzo 3–4 de 10${rw ? ' · 4 min de trote y 1 de caminata' : ''}`;
   if (ex.run === 'q') {
     if (rp.q === 'off') return 'Sin calidad esta semana: descansa o haz un trote muy suave de 20 min';
     if (rp.q === 'suave') return '30 min a esfuerzo 3–4 de 10';
@@ -793,7 +826,9 @@ function exFor(k, date, sk){
 /* Sueño y comida */
 const SLEEP_PLAN = {bed:'00:00', wake:'07:00'};
 const sleepPlan = () => Object.assign({}, SLEEP_PLAN, S.settings.sleep || {});
-const C_DAYS = {pre:[320,480,430,430,480,430,580], club:[320,480,480,430,480,430,580]};
+/* Carbohidratos por día (dom a sáb). En la playa, la semana 1 y la del 21K cambia el reparto, no el promedio. */
+const C_DAYS = {pre:[320,480,430,430,480,430,580], playa:[320,480,430,430,480,430,430], sem1:[320,480,480,480,480,430,480], club:[320,480,480,430,480,430,580], sem14:[580,430,430,380,400,400,580]};
+const C_MEAN = {pre:450, club:3200 / 7};
 const MACROS = {pre:{p:140, c:450, g:90}, club:{p:140, c:460, g:90}};
 const isClubTime = date => date >= clubStart();
 function macroTarget(date){
@@ -802,17 +837,22 @@ function macroTarget(date){
   return Object.assign({}, isClubTime(date) ? MACROS.club : MACROS.pre);
 }
 function macroDay(date){
-  const t = macroTarget(date), arr = isClubTime(date) ? C_DAYS.club : C_DAYS.pre, avgC = arr.reduce((a, b) => a + b, 0) / 7;
-  const c = Math.round(arr[parse(date).getDay()] * t.c / avgC / 10) * 10;
+  const t = macroTarget(date), club = isClubTime(date), arr = C_DAYS[phaseOf(date)] || (club ? C_DAYS.club : C_DAYS.pre), avgC = club ? C_MEAN.club : C_MEAN.pre;
+  const c = Math.round(arr[parse(planSrc(date)).getDay()] * t.c / avgC / 10) * 10;
   return {p:t.p, c, g:t.g, kcal:4 * t.p + 4 * c + 9 * t.g, avg:t, type:dayType(date)};
 }
 const kcalOf = (p, c, g) => Math.round(4 * (p || 0) + 4 * (c || 0) + 9 * (g || 0));
 function dayType(date){
-  const dow = parse(date).getDay(), club = isClubTime(date);
-  if (dow === 0) return 'Día de descanso';
-  if (dow === 6) return club ? 'Día de partido o tirada larga' : 'Día de tirada larga';
-  if (dow === 1 || dow === 4) return club ? 'Día con práctica' : 'Día doble';
-  if (dow === 2) return club ? 'Día con práctica' : 'Día de fuerza';
+  const ph = phaseOf(date), keys = dayPlan(date), has = k => keys.includes(k);
+  if (has('dia21k')) return 'Día del 21K';
+  if (keys.every(k => SESS[k].rest)) return 'Día de descanso';
+  if (has('partido27')) return 'Día de partido';
+  if (has('cancha27')) return 'Día con práctica';
+  if (ph === 'playa') return 'Día de playa';
+  if (ph === 'club') return parse(date).getDay() === 6 ? 'Día de tirada larga' : 'Día de fuerza';
+  if (has('tirada27')) return 'Día de tirada larga';
+  if (has('w1ano') || has('s14Act') || has('s14Sab')) return 'Día suave';
+  if (has('vel27') || has('calidad27') || has('w1campo')) return 'Día doble';
   return 'Día de fuerza';
 }
 const INTERM = {0:'2×5 min',1:'2×5 min',2:'3×5 min'};
@@ -1213,7 +1253,9 @@ function render(){
   const fn = {hoy:viewHoy, trote:viewTrote, progreso:viewProgreso, historial:viewHistorial}[S.view];
   $('#v-' + S.view).innerHTML = fn();
 }
+const previaTxt = () => todayISO() === PREVIA ? 'Mañana empieza el plan 2027' : 'Víspera del plan 2027';
 function chipText(date){
+  if (date === PREVIA) return previaTxt();
   if (date < PLAN_START) { const n = dayNum(date); return n >= 1 && n <= TOTAL_DAYS ? `Reto · día ${n} de ${TOTAL_DAYS}` : 'Rugby + 21K'; }
   const left = daysBetween(date, RACE), wk = planWeek(date), a = wk === 0 ? 'Playa' : `Semana ${wk}`;
   if (left > 1) return `${a} · 21K en ${left} días`;
@@ -1231,7 +1273,7 @@ function renderBanner(){
 }
 function dateNav(){
   const isToday = S.date === todayISO();
-  const sub = S.date >= PLAN_START ? `Día ${planDay(S.date)} de ${PLAN_DAYS} · ${weekLabel(S.date)}` : `Día ${dayNum(S.date)} · ${weekLabel(S.date)}`;
+  const sub = S.date === PREVIA ? previaTxt() : S.date >= PLAN_START ? `Día ${planDay(S.date)} de ${PLAN_DAYS} · ${weekLabel(S.date)}` : `Día ${dayNum(S.date)} · ${weekLabel(S.date)}`;
   return `<div class="datenav">
     <button class="btn icon" type="button" data-act="day" data-d="-1" aria-label="Día anterior"${S.date <= START ? ' disabled' : ''}>${ICON.left}</button>
     <label class="datebtn"><b>${esc(dayLabel(S.date))}</b><small>${isToday ? 'Hoy · ' : ''}${esc(sub)}</small><input type="date" id="datePick" value="${S.date}" min="${START}" aria-label="Elegir fecha"></label>
@@ -1255,12 +1297,42 @@ function viewHoy(){
   const sk = keys[S.sessIdx];
   const L = null;
   let h = dateNav();
-  [DAY_NOTE[date], WEEK_NOTE[mondayOf(date)]].filter(Boolean).forEach(n => { h += `<div class="banner">${esc(n)}</div>`; });
-  h += bodyCardHTML(date) + nutriCardHTML(date);
-  if (keys.length > 1) h += `<div class="seg slots" role="tablist" aria-label="Sesión del día">${keys.map((k, i) => `<button type="button" role="tab" aria-selected="${i === S.sessIdx}" data-act="slot" data-i="${i}"><b>${SESS[k].slot}</b>${esc(SESS[k].name)}</button>`).join('')}</div>`;
-  h += sessionHTML(date, sk, L);
-  h += fotoCardHTML(date);
+  [noteFor(date), WEEK_NOTE[mondayOf(date)], planSrc(date) !== date ? `Cambiado por ti: este día lleva lo del ${shortDay(planSrc(date))}.` : ''].filter(Boolean).forEach(n => { h += `<div class="banner">${esc(n)}</div>`; });
+  const previa = SESS[sk].previa ? previaHTML(sk) : '';
+  h += previa + bodyCardHTML(date) + nutriCardHTML(date);
+  if (keys.length > 1) h += `<div class="seg slots" role="tablist" aria-label="Sesión del día">${keys.map((k, i) => `<button type="button" role="tab" aria-selected="${i === S.sessIdx}" data-act="slot" data-i="${i}"><b>${esc(SESS[k].slot || (k === 'carrera' ? 'Hoy' : 'Día'))}</b>${esc(SESS[k].name)}</button>`).join('')}</div>`;
+  if (!previa) h += sessionHTML(date, sk, L);
+  h += swapHTML(date) + fotoCardHTML(date);
   return h;
+}
+/* Víspera: hoy no hay sesión; muestra el día 1 y la primera semana completa */
+const planNames = keys => keys.map(k => SESS[k].name).join(' + ') || 'Descanso';
+const swapName = date => { const mv = movable(planSrc(date)), fx = basePlan(date).filter(k => FIXED.includes(k)); return mv.length ? planNames(mv) : fx.length ? 'Solo ' + planNames(fx).toLowerCase() : 'Descanso'; };
+function previaHTML(sk){
+  const d1 = PLAN_START;
+  let h = `<div class="session" data-sk="${sk}"><div class="sess-head"><div><h2>${esc(previaTxt())}</h2><p class="sess-meta">Hoy no hay sesión. Esto es lo del ${esc(dayLabel(d1).toLowerCase())}, tu día 1 de ${PLAN_DAYS}.</p></div></div>`;
+  dayPlan(d1).forEach(x => {
+    h += `<div class="ex"><div class="ex-title"><h3>${esc(SESS[x].name)}</h3><p class="presc txt">${esc(SESS[x].time)}</p></div><div>${keysFor(d1, x).map(k => `<div class="entry"><div class="entry-main"><b>${esc(exFor(k, d1, x).name)}</b><p class="muted sm">${esc(prescription(k, d1, x))}</p></div></div>`).join('')}</div></div>`;
+  });
+  h += `<div class="ex"><button class="btn primary block" type="button" data-act="goday" data-date="${d1}">Abrir el día 1</button></div>`;
+  h += `<div class="ex"><span class="label">Después</span><div class="stack-sm">${Array.from({length:9}, (_, i) => addDays(d1, i + 1)).map(d => `<button class="btn daybtn" type="button" data-act="goday" data-date="${d}"><b>${esc(shortDay(d))}</b><span>${esc(planNames(dayPlan(d)))}</span></button>`).join('')}</div></div>`;
+  return h + '</div>';
+}
+/* Cambiar un día por otro de la misma semana (gimnasio cerrado, viaje, poco tiempo) */
+const dayHasLog = date => allSessions().some(x => x.date === date && sessionHasData(x));
+const weekDays = date => Array.from({length:7}, (_, i) => addDays(mondayOf(date), i));
+const weekSwapped = date => weekDays(date).filter(d => planSrc(d) !== d);
+function swapHTML(date){
+  if (date < PLAN_START || date > PLAN_END || date === RACE || S.mode === 'readonly') return '';
+  const mine = movable(planSrc(date));
+  const opts = weekDays(date).filter(d => d !== date && d >= PLAN_START && d <= PLAN_END && d !== RACE && (mine.length || movable(planSrc(d)).length));
+  const sw = weekSwapped(date);
+  if (!opts.length && !sw.length) return '';
+  let h = `<details class="card pad guide" id="swapCard"${S.swapOpen ? ' open' : ''}><summary><b>Cambiar este día</b></summary><div class="stack" style="margin-top:12px"><p class="muted sm">¿Gimnasio cerrado, viaje o poco tiempo? Elige otro día de la semana y se intercambian las sesiones. La práctica, el partido y el 21K no se mueven.${date >= clubStart() && matchWeek(mondayOf(date)) ? ' Con partido el sábado, deja las piernas para lunes o martes.' : ''}</p>`;
+  if (dayHasLog(date)) h += '<p class="muted sm">Este día ya tiene registros, así que se queda como está.</p>';
+  else h += `<div class="stack-sm">${opts.map(d => { const lk = dayHasLog(d); return `<button class="btn daybtn" type="button" data-act="swapday" data-date="${d}"${lk ? ' disabled' : ''}><b>${esc(shortDay(d))}</b><span>${esc(swapName(d))}${lk ? ' · ya registrado' : ''}</span></button>`; }).join('')}</div>`;
+  if (sw.length && !sw.some(dayHasLog)) h += '<button class="btn sm" type="button" data-act="swapreset">Volver al orden del plan</button>';
+  return h + '</div></details>';
 }
 function restHTML(sk){
   const libre = sk === 'libre';
@@ -1428,10 +1500,10 @@ function nutriCardHTML(date){
   let h = `<div class="card pad stack" id="nutriCard"><div class="row between"><span class="label">Comida de hoy</span><span class="muted sm">${esc(m.type)}</span></div>
     <p class="muted sm">Meta de hoy: <b>${m.p} g de proteína · ${m.c} g de carbohidratos · ${m.g} g de grasas</b> (${kc(m.kcal)} kcal). El promedio de la semana es lo que cuenta: unos días comes más y otros menos.</p>${bars}`;
   if (edit) {
-    h += `<div class="grid3">${NU.map(([f, name]) => `<div class="field"><label class="label" for="nu-${f}">${name} (g)</label><input class="num" id="nu-${f}" inputmode="decimal" autocomplete="off" data-nu="${f}" value="${esc(inp(r[f] ?? null))}" placeholder="0"></div>`).join('')}</div>
+    h += `<div class="grid3">${NU.map(([f, name]) => `<div class="field"><label class="label" for="nu-${f}">${f === 'c' ? 'Carbos' : name}</label><input class="num" id="nu-${f}" inputmode="decimal" autocomplete="off" data-nu="${f}" value="${esc(inp(r[f] ?? null))}" placeholder="0"></div>`).join('')}</div>
       <div class="row between"><p class="muted sm">Corrige el total del día.</p><button class="btn sm" type="button" data-act="nutridone">Listo</button></div>`;
   } else {
-    h += `<div class="stack-sm"><span class="label">Sumar una comida (gramos)</span><div class="grid3">${NU.map(([f, name]) => `<div class="field"><label class="label" for="na-${f}">${name}</label><input class="num" id="na-${f}" inputmode="decimal" autocomplete="off" data-na="${f}" value="${esc(inp(add[f] ?? null))}" placeholder="0"></div>`).join('')}</div>
+    h += `<div class="stack-sm"><span class="label">Sumar una comida (gramos)</span><div class="grid3">${NU.map(([f, name]) => `<div class="field"><label class="label" for="na-${f}">${f === 'c' ? 'Carbos' : name}</label><input class="num" id="na-${f}" inputmode="decimal" autocomplete="off" data-na="${f}" value="${esc(inp(add[f] ?? null))}" placeholder="0"></div>`).join('')}</div>
       <button class="btn primary block" type="button" data-act="nutriadd">Sumar a hoy</button></div>
       <div class="row between"><p class="muted sm">Llevas ${kc(kcalOf(tot.p, tot.c, tot.g))} de ${kc(m.kcal)} kcal.</p><button class="btn sm" type="button" data-act="nutriedit">Corregir totales</button></div>`;
   }
@@ -1488,13 +1560,14 @@ function runPlanCardHTML(){
   const wk = planWeek(mon), ph = phaseOf(mon);
   const seg = (act, cur, opts) => `<div class="seg" role="radiogroup">${opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${cur === v}" data-act="${act}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
   let h = `<div class="card pad stack" id="runPlan"><div class="row between"><h2 class="h">Plan de trote</h2>${rp.edited ? '<span class="chip-ed">Editado por ti</span>' : ''}</div>
-    <p class="muted sm">Semana del ${esc(shortDate(mon))}. Lo que cambies aquí cambia lo que te pide Hoy.</p>
+    <p class="muted sm">${mon === PLAYA_MON ? 'En la playa: trote suave el viernes 25 y el sábado 26 (ese día, hasta 5 min más).' : `Semana del ${esc(shortDate(mon))}.`} Lo que cambies aquí cambia lo que te pide Hoy.</p>
     ${row('Kilómetros de la semana', 'km', rp.km, 'km')}
     ${row('Tirada larga', 'long', rp.long, 'km', rp.fixedLong)}
     ${row('Trote suave', 'easy', rp.easy, 'min')}
-    <div class="field"><span class="label">Calidad (intermitente o tempo)</span>${seg('runq', rp.q, [['plan', 'Según el plan'], ['suave', 'Trote suave'], ['off', 'Sin calidad']])}${rp.q === 'plan' && QUAL_PLAN[wk] ? `<p class="muted sm">${esc(QNAME[QUAL_PLAN[wk][0]])}: ${esc(QUAL_PLAN[wk][1])}.</p>` : ''}</div>`;
+    ${mon === PLAYA_MON ? '' : `<div class="field"><span class="label">Calidad (intermitente o tempo)</span>${seg('runq', rp.q, [['plan', 'Según el plan'], ['suave', 'Trote suave'], ['off', 'Sin calidad']])}${rp.q === 'plan' && QUAL_PLAN[wk] ? `<p class="muted sm">${esc(QNAME[QUAL_PLAN[wk][0]])}: ${esc(QUAL_PLAN[wk][1])}.</p>` : ''}</div>`}`;
   if (ph === 'club' && matchWeek(mon) && wk !== 13 && mon < RACE) h += '<p class="muted sm">Con partido, la calidad de carrera la hace la práctica del club. Sin partido o en la semana 13, el jueves en la mañana va el tempo.</p>';
-  if (rp.fixedLong) h += `<p class="muted sm">${mon === '2027-03-29' ? 'La tirada de esta semana es el 21K del domingo 4 de abril.' : mon === '2027-02-15' ? 'El sábado de esta semana va el 5K de control en vez de la tirada.' : 'Esta semana no hay tirada larga.'}</p>`;
+  if (mon === WEEK1) h += '<p class="muted sm">El trote de esta semana va el viernes 1 de enero, con el gimnasio cerrado.</p>';
+  if (rp.fixedLong && mon !== PLAYA_MON) h += `<p class="muted sm">${mon === '2027-03-29' ? 'La tirada de esta semana es el 21K del domingo 4 de abril.' : mon === '2027-02-15' ? 'El sábado de esta semana va el 5K de control en vez de la tirada.' : 'Esta semana no hay tirada larga.'}</p>`;
   if (mon >= clubStart() && mon < RACE) h += `<div class="field"><span class="label">Partido el sábado</span>${seg('nomatch', matchWeek(mon) ? 'si' : 'no', [['si', 'Sí hay partido'], ['no', 'No hay partido']])}<p class="muted sm">Sin partido, el sábado pasa a ser tirada larga.</p></div>`;
   if (ph === 'pre' || ph === 'club') h += `<p class="muted sm">${wk >= 2 && wk <= 4 ? 'Semanas 2 a 4: trota 4 min y camina 1 min. ' : ''}Si la rodilla duele 3 o más sobre 10 o amanece hinchada, no trotes: haz bici o elíptica el mismo tiempo.</p>`;
   h += `<div class="row">${rp.edited ? '<button class="btn sm" type="button" data-act="runreset">Volver al plan</button>' : ''}</div>${scale}</div>`;
@@ -1714,7 +1787,7 @@ function testsHTML(){
   const by = {}; S.tests.forEach((t, id) => { (by[t.test] = by[t.test] || []).push(Object.assign({id}, t)); });
   Object.values(by).forEach(a => a.sort((x, y) => y.date.localeCompare(x.date)));
   const shown = TESTS.filter(t => !t.legacy || by[t.k]);
-  let h = '<div class="card pad stack"><div class="stack-sm"><h2 class="h">Tests</h2><p class="muted">Los tests van dentro de las sesiones de la semana 1 (del lunes 28 al viernes 1). Se repiten en la semana 8 (5 km el sábado 20 de febrero) y en la primera semana de junio. La primera vez es tu punto de partida. Los 1RM son de una sola repetición.</p></div><div>';
+  let h = '<div class="card pad stack"><div class="stack-sm"><h2 class="h">Tests</h2><p class="muted">Los tests van dentro de las sesiones de la semana 1 (del lunes 28 al sábado 2). Se repiten en la semana 8 (5 km el sábado 20 de febrero) y en la primera semana de junio. La primera vez es tu punto de partida. Los 1RM son de una sola repetición.</p></div><div>';
   shown.forEach(t => {
     const a = by[t.k] || []; const cur = a[0], prev = a[1];
     let delta = '';
@@ -1759,7 +1832,8 @@ function settingsHTML(){
     <div class="field"><span class="label">Horario de sueño</span><div class="grid2"><div class="field"><label class="label" for="slBed">A la cama</label><input class="num time" id="slBed" type="time" value="${esc(pl.bed)}"></div><div class="field"><label class="label" for="slWake">De pie</label><input class="num time" id="slWake" type="time" value="${esc(pl.wake)}"></div></div><p class="muted sm">Plan: cama a las 00:00 y de pie a las 07:00, todos los días. Si el promedio baja de 7 h, adelanta la cama de a 30 min.</p></div>
     <div class="field"><span class="label">Meta de comida (g por día, promedio de la semana)</span><div class="grid3">${[['p','Proteína'],['c','Carbos'],['g','Grasas']].map(([f, n]) => `<div class="field"><label class="label" for="mac-${f}">${n}</label><input class="num" id="mac-${f}" inputmode="numeric" autocomplete="off" data-mac="${f}" value="${mt[f]}"></div>`).join('')}</div><p class="muted sm">${kc(kcalOf(mt.p, mt.c, mt.g))} kcal al día${mt.custom ? ', ajustadas por ti' : ' según el plan'}. Usa números cerrados.${mt.custom ? '' : ''}</p>${mt.custom ? '<button class="btn sm" type="button" data-act="macroreset">Volver a la meta del plan</button>' : ''}</div>
     <div class="field"><span class="label">Respaldo</span><p class="muted sm">Tus registros viven solo en este teléfono. Exporta un respaldo cada semana y guárdalo en Archivos o mándatelo por correo.${lastBackupText()}</p>
-    <div class="row"><button class="btn primary" type="button" data-act="export">Exportar respaldo</button><label class="btn" for="importIn">Importar respaldo</label><input type="file" id="importIn" accept="application/json,.json" hidden></div></div></div>`;
+    <div class="row"><button class="btn primary" type="button" data-act="export">Exportar respaldo</button><label class="btn" for="importIn">Importar respaldo</label><input type="file" id="importIn" accept="application/json,.json" hidden></div></div>
+    <div class="field"><span class="label">Versión de la app</span><p class="muted sm">${APP_V} · plan 2027. Se actualiza sola al abrirla con internet; tus registros no se tocan.</p><div class="row"><button class="btn sm" type="button" data-act="appupdate">Buscar actualización</button></div></div></div>`;
 }
 function weekSummary(date){
   const mon = mondayOf(date), sun = addDays(mon, 6);
@@ -1790,7 +1864,7 @@ function weekSummary(date){
   const cs = [...S.cardio.values()].filter(c => c.date >= mon && c.date <= sun).sort((a, b) => a.date.localeCompare(b.date));
   const run = cs.filter(c => CT[c.type] && CT[c.type].run);
   { const rp = runPlan(mon), pl = longPlan(mon);
-    L.push('', `Trote: ${fmt(Math.round(sum(run.map(c => c.km)) * 10) / 10)} km en ${run.length} ${run.length === 1 ? 'salida' : 'salidas'}${rp ? ` · plan ${fmt(rp.km)} km, tirada ${fmt(rp.long)} km${rp.edited ? ' (editado)' : ''}` : (pl ? ` · fondo planificado ${pl} km` : '')}`); }
+    L.push('', `Trote: ${fmt(Math.round(sum(run.map(c => c.km)) * 10) / 10)} km en ${run.length} ${run.length === 1 ? 'salida' : 'salidas'}${rp ? ` · plan ${fmt(rp.km)} km${rp.long ? `, tirada ${fmt(rp.long)} km` : ''}${rp.edited ? ' (editado)' : ''}` : (pl ? ` · fondo planificado ${pl} km` : '')}`); }
   cs.forEach(c => L.push(`- ${DOW[parse(c.date).getDay()]}: ${cardioLine(c)}`));
   const notes = ss.filter(s => s.note).map(s => `- ${(SESS[s.key] && SESS[s.key].name) || s.name}: ${s.note}`)
     .concat(cs.filter(c => c.note).map(c => `- ${CT[c.type] ? CT[c.type].name : c.type} ${shortDay(c.date)}: ${c.note}`));
@@ -1904,7 +1978,7 @@ function changeDate(d){
   if (!validDate(d)) return;
   if (d < START) d = START;
   flushAll(); pruneDrafts();
-  S.date = d; S.sessIdx = defaultSlot(d); S.ci = null; S.bodyEdit = null; S.nutriEdit = null; S.nutriAdd = {p:null, c:null, g:null};
+  S.date = d; S.sessIdx = defaultSlot(d); S.swapOpen = false; S.ci = null; S.bodyEdit = null; S.nutriEdit = null; S.nutriAdd = {p:null, c:null, g:null};
   if (S.cd && !S.cd._id) S.cd.date = d;
   if (S.td) S.td.date = d;
   render();
@@ -1945,6 +2019,23 @@ function onClick(e){
   switch (act) {
     case 'goday': changeDate(b.dataset.date); location.hash = '#hoy'; break;
     case 'day': changeDate(addDays(S.date, Number(b.dataset.d))); break;
+    case 'swapday': {
+      const x = S.date, y = b.dataset.date;
+      if (!validDate(y) || x === y || mondayOf(x) !== mondayOf(y) || y < PLAN_START || y === RACE || dayHasLog(x) || dayHasLog(y)) return;
+      flushAll();
+      const sw = Object.assign({}, S.settings.swap), sx = planSrc(x), sy = planSrc(y);
+      const set = (d, src) => { if (d === src) delete sw[d]; else sw[d] = src; };
+      set(x, sy); set(y, sx);
+      if (put('settings', 'main', Object.assign({}, S.settings, {swap:sw})) === false) return;
+      S.sessIdx = 0; S.swapOpen = false; toast(`Listo: lo de este día pasa al ${shortDay(y)}`); render(); break;
+    }
+    case 'swapreset': {
+      const wk = weekSwapped(S.date); if (!wk.length || wk.some(dayHasLog)) return;
+      const sw = Object.assign({}, S.settings.swap); wk.forEach(d => { delete sw[d]; });
+      if (put('settings', 'main', Object.assign({}, S.settings, {swap:sw})) === false) return;
+      S.sessIdx = 0; S.swapOpen = false; toast('La semana vuelve al orden del plan'); render(); break;
+    }
+    case 'appupdate': checkUpdate(true); break;
     case 'slot': flushAll(); S.sessIdx = Number(b.dataset.i); render(); break;
     case 'tick': { const c = exContext(b); if (!c || c.i < 0) return; const st = c.it.sets[c.i]; st.done = !st.done; if (st.done) { const r = restAfter(c.sk, c.k, c.ex); if (r) startRest(r); else stopRest(); } markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} .set[data-i="${c.i}"] [data-act="tick"]`); break; }
     case 'addset': { const c = exContext(b); if (!c) return; const last = c.it.sets[c.it.sets.length - 1] || {}; c.it.sets.push(Object.assign({}, last, {done:false})); markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} [data-act="addset"]`); break; }
@@ -2163,7 +2254,7 @@ window.addEventListener('scroll', hideTip, {passive:true});
 app.addEventListener('click', onClick);
 app.addEventListener('input', onInput);
 app.addEventListener('change', onChange);
-app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; }, true);
+app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; }, true);
 app.addEventListener('click', e => { const lbl = e.target.closest('.datebtn'); if (!lbl) return; const i = lbl.querySelector('input'); try { if (i && i.showPicker) i.showPicker(); } catch (err) {} });
 window.addEventListener('hashchange', () => {
   flushAll(); pruneDrafts();
@@ -2174,7 +2265,35 @@ window.addEventListener('hashchange', () => {
   if (S.view === 'hoy' && S.focusFoto) { S.focusFoto = false; const f = $('#fotoCard'); if (f) f.scrollIntoView({block:'start'}); }
   if (S.view === 'progreso' && S.focusBody) { S.focusBody = false; const f = $('#pesoCard'); if (f) f.scrollIntoView({block:'start'}); }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+/* El teléfono deja la app abierta en segundo plano: al volver, pasa al día de hoy y busca una versión nueva */
+let lastToday = todayISO(), hiddenAt = 0, lastCheck = 0;
+function rollDay(){
+  const t = todayISO(); if (t === lastToday) return;
+  if (new Date().getHours() < 4 && Date.now() - hiddenAt < 20 * 6e4) return;     // pasada la medianoche no te saca de lo que estás anotando
+  lastToday = t;
+  if (S.date !== t) changeDate(t); else scheduleRender();
+}
+function reloadIdle(){
+  if (isTyping() || !$('#rest').hidden) { setTimeout(reloadIdle, 4000); return; }
+  flushAll(); location.reload();
+}
+function checkUpdate(manual){
+  if (!/^https?:$/.test(location.protocol) || window.claude) { if (manual) toast(`Versión ${APP_V}`); return; }
+  lastCheck = Date.now();
+  fetch(`sw.js?t=${lastCheck}`, {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(txt => {
+    const m = /bitacora-(v\d+)/.exec(txt);
+    if (!m) { if (manual) toast('No pude revisar la versión. Inténtalo en un rato.'); return; }
+    if (m[1] === APP_V) { if (manual) toast(`Ya tienes la última versión (${APP_V}).`); return; }
+    let tried = null; try { tried = sessionStorage.getItem('bitacora-version'); sessionStorage.setItem('bitacora-version', m[1]); } catch (e) {}
+    if (tried === m[1] && !manual) return;                                        // una sola recarga por versión: nunca en bucle
+    toast('Hay una versión nueva: actualizando…'); setTimeout(reloadIdle, 900);
+  }).catch(() => { if (manual) toast('Sin conexión: inténtalo con internet.'); });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); flushAll(); return; }
+  rollDay(); if (Date.now() - lastCheck > 6e4) checkUpdate();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) { rollDay(); checkUpdate(); } });
 window.addEventListener('pagehide', flushAll);
 
 /* ---------------- Conexión ---------------- */
@@ -2258,7 +2377,7 @@ function importBackup(file){
   };
   r.readAsText(file);
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); setTimeout(checkUpdate, 1500); }); }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
 
@@ -2314,7 +2433,7 @@ function fotoCardHTML(date){
   const has = S.thumbs.has(date);
   if (has && !S.fullFoto.has(date)) Fotos.get(date).then(v => { if (v && v.full) { S.fullFoto.set(date, v.full); const im = $('#fotoImg'); if (im && S.date === date) im.src = v.full; } }).catch(() => {});
   const src = S.fullFoto.get(date) || S.thumbs.get(date) || '';
-  return `<div class="card pad stack" id="fotoCard"><div class="row between"><span class="label">Foto del día${date < PLAN_START && dayNum(date) <= TOTAL_DAYS ? ` · ${dayNum(date)} de ${TOTAL_DAYS}` : ''}</span>${has ? '<button class="btn sm ghost" type="button" data-act="fotodel">Quitar</button>' : ''}</div>
+  return `<div class="card pad stack" id="fotoCard"><div class="row between"><span class="label">Foto del día${date < PREVIA && dayNum(date) <= TOTAL_DAYS ? ` · ${dayNum(date)} de ${TOTAL_DAYS}` : ''}</span>${has ? '<button class="btn sm ghost" type="button" data-act="fotodel">Quitar</button>' : ''}</div>
     ${has ? `<img class="foto" id="fotoImg" src="${src}" alt="Foto del ${esc(dayLabel(date).toLowerCase())}">` : '<label class="foto-empty" for="fotoIn">Toca para agregar la foto de hoy</label>'}
     ${has ? '<label class="btn block" for="fotoIn">Cambiar foto</label>' : ''}${S.prev.has(date) ? '<button class="btn block ghost" type="button" data-act="fotoprev">Recuperar la foto anterior</button>' : ''}<input type="file" id="fotoIn" accept="image/*" hidden></div>`;
 }

@@ -29,7 +29,7 @@ La proteína (140 g) y las grasas (90 g) quedan iguales todos los días. Lo que 
 | Sábado | tirada larga y brazos (partido) | 140 g | 580 g | 90 g | 3.690 |
 | Domingo | descanso | 140 g | 320 g | 90 g | 2.650 |
 
-La app calcula la meta del día según la fecha y te la muestra en la tarjeta de Hoy.
+En la playa (25 a 27 de diciembre), la semana 1 y la semana del 21K cambia el reparto por día, pero la meta de la semana es la misma. La app calcula la meta del día y te la muestra en la tarjeta de Hoy.
 
 ## Números cerrados
 
