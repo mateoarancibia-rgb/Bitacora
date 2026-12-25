@@ -1,4 +1,4 @@
-const C = 'bitacora-v53';
+const C = 'bitacora-v54';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './foto-180.png', './foto-192.png', './foto-512.png'];
 self.addEventListener('install', e => {
   // cache:'reload' evita guardar una copia vieja del navegador

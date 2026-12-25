@@ -383,7 +383,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v53';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v54';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-25';      // día 1: playa
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -557,8 +557,9 @@ Object.assign(SESS, {
   w1piernaB:{name:'Pierna B: 1RM de peso muerto',time:'~75 min',pre:'Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y granjero con una serie menos.',
     items:['kneeBlock','rmDl','rdl','hip','granjero'],
     over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2},granjero:{sets:2}}},
-  w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa, sin pesas.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
-  w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el miércoles para tener todos los RM antes del 1 de enero. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
+  w1ano:{name:'Trote de Año Nuevo',slot:'AM',time:'~25 min',pre:'El trote de la semana, a la hora que despiertes.',items:['tirada']},
+  w1core:{name:'Bíceps y core en casa',slot:'PM',time:'~25 min',pre:'Sin gimnasio ni pesas: mochila cargada y peso corporal.',items:['plCurl','plPlancha','plPlLat','plDead','movHip']},
+  w1torsoB:{name:'Torso B: 1RM de fondos',slot:'PM',time:'~60 min',pre:'Va el miércoles para tener todos los RM antes del 1 de enero. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
     items:['calHom','militar','supinas','bancaP','remoM','rmFon','curlB','pallof'],
     over:{militar:{sets:3,reps:5,s27:45},supinas:{sets:2,reps:7,repsLabel:'6–8',s27:15},bancaP:{sets:2},remoM:{sets:2},curlB:{sets:2},pallof:{sets:2}},
     pairs:[{a:'militar',b:'supinas',note:'Alterna una serie de militar con una de supinas, y descansa.'},{a:'bancaP',b:'remoM',note:'Alterna una serie de banca con pausa con una de remo, y descansa.'}]},
@@ -568,7 +569,7 @@ Object.assign(SESS, {
     items:['kneeBlock','pc','box','bulg','nordic','colgado'],
     over:{bulg:{note:'Carga total de las dos mancuernas. Hasta el paralelo y no más; si molesta, sentadilla a caja 3×8.'}}},
   suave27:{name:'Trote suave',slot:'AM',time:'~30 min',pre:'Esfuerzo 3–4 de 10: tienes que poder conversar. Elíptica si la rodilla amanece sensible.',items:['suave']},
-  torsoA27:{name:'Torso A',slot:'PM',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…). Gemelos de pie, estirados, y Copenhagen al final.',
+  torsoA27:{name:'Torso A',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…). Gemelos de pie, estirados, y Copenhagen al final.',
     items:['calHom','banca','dom_lastre','remo','vuelos','curlM','rueda','rod_gem3','cph2'],
     over:{dom_lastre:{sets:4,reps:4,repsLabel:null,s27:17.5,step:2.5},rueda:{sets:3}},
     pairs:[
@@ -577,11 +578,11 @@ Object.assign(SESS, {
       {a:'curlM',b:'rueda',note:'Alterna una serie de curl con una de rueda, y descansa.'},
       {a:'rod_gem3',b:'cph2',note:'Gemelos de pie y Copenhagen, alternados.'},
     ]},
-  calis27:{name:'Calistenia, bíceps y core',slot:'PM',time:'~45 min',pre:'Día liviano para el tren superior: deja 3 repeticiones en reserva en cada serie.',
-    items:['calHom','domBW','fonBW','hs5','curlM','rueda8','stepup','movHip'],
-    pairs:[{a:'domBW',b:'fonBW',note:'Alterna una serie de dominadas con una de fondos, y descansa.'}]},
+  calis27:{name:'Calistenia, bíceps y core',slot:'PM',time:'~55 min',pre:'Dominadas y fondos livianos, con 3 repeticiones en reserva; después, el bloque de brazos y core de la semana.',
+    items:['calHom','domBW','fonBW','hs5','curlInc','triOver','curlPred','rueda8','stepup','movHip'],
+    pairs:[{a:'domBW',b:'fonBW',note:'Alterna una serie de dominadas con una de fondos, y descansa.'},{a:'curlInc',b:'triOver',note:'Alterna una serie de curl inclinado con una de tríceps, y descansa.'},{a:'curlPred',b:'rueda8',note:'Alterna una serie de curl predicador con una de rueda, y descansa.'}]},
   calidad27:{name:'Calidad de carrera',slot:'AM',time:'~40 min',pre:'10 min de trote suave antes y 5 min después. Al aire libre, en pasto o tierra.',items:d => [qKey(d)]},
-  piernaB27:{name:'Pierna B',slot:'PM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite.',
+  piernaB27:{name:'Pierna B',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite.',
     items:['kneeBlock','snatch','pp','dl','rdl','hip','granjero'],
     over:{pp:{sets:3},rdl:{sets:3,reps:6,s27:100}}},
   torsoB27:{name:'Torso B',slot:'PM',time:'~60 min',pre:'Series mezcladas, como en el Torso A. La última serie de fondos y de curl puede ir al fallo.',
@@ -594,7 +595,6 @@ Object.assign(SESS, {
     ]},
   tirada27:{name:'Tirada larga',slot:'AM',time:'',pre:d => (phaseOf(d) === 'pre' && planWeek(d) === 8) ? 'Semana liviana: el 5K de control reemplaza la tirada. Con ese tiempo fijo el ritmo del 21K.' : 'Esfuerzo 4–5 de 10 (conversación fluida), con una pausa de caminata de 1 min cada 9 min de trote si las piernas la piden. Hasta 60 min puedes salir en ayunas; desde 75 min, desayuna 2 a 3 horas antes y lleva carbohidrato.',
     items:d => (phaseOf(d) === 'pre' && planWeek(d) === 8) ? ['calVel','t5k'] : ['tirada']},
-  brazos27:{name:'Brazos y core',slot:'PM',time:'~35 min',pre:'Después de la tirada: brazos y core, y siesta si la necesitas.',items:['curlInc','curlPred','triOver','rueda8','plPlLat'],over:{rueda8:{reps:8,repsLabel:'8'}}},
   desc27:{name:'Descanso',rest:true,time:'',items:[]},
   /* Semana del club */
   clubPierna:{name:'Gimnasio de piernas',slot:'AM',time:'~60 min',pre:'Lunes por la mañana, a no menos de 6 horas de la práctica. Si llegas muy golpeado, la sentadilla va liviana (3×5 al 70 %). Sin piernas pesadas en las 72 horas antes de un partido.',
@@ -634,8 +634,8 @@ const DAY_PLAN_NEW = {0:['fondo'],1:['piernaA'],2:['torsoA'],3:['carrera'],4:['t
 const DAY_OVERRIDE = {'2026-12-23':['bisagra']};   // último día del reto anterior
 /* ---------------- Plan 2027: calendario y reglas ---------------- */
 const PLAYA_DAYS = {'2026-12-25':['pl25'], '2026-12-26':['pl26'], '2026-12-27':['pl27']};
-const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['w1torsoB'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
-const PRE_DAYS = {0:['desc27'], 1:['vel27','piernaA27'], 2:['suave27','torsoA27'], 3:['calis27'], 4:['calidad27','piernaB27'], 5:['torsoB27'], 6:['tirada27','brazos27']};
+const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['suave27','w1torsoB'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano','w1core'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
+const PRE_DAYS = {0:['desc27'], 1:['vel27','piernaA27'], 2:['torsoA27'], 3:['calidad27','calis27'], 4:['piernaB27'], 5:['suave27','torsoB27'], 6:['tirada27']};
 const SEM14_DAYS = {0:['dia21k'], 1:['s14Sq','cancha27'], 2:['cancha27'], 3:['s14Cal','clubCorto'], 4:['cancha27'], 5:['s14Act'], 6:['s14Sab']};
 function clubStart(){ const c = S.settings && S.settings.clubStart; return validDate(c) ? mondayOf(c) : CLUB_DEFAULT; }
 function phaseOf(date){
@@ -692,7 +692,7 @@ const DAY_NOTE = {
   '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2.',
   '2026-12-29':'1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
   '2026-12-31':'1RM de peso muerto: bloque de rodilla, rampa y hasta 3 intentos. Si la rodilla pasa de 3/10, corta.',
-  '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va el trote de la semana y un circuito corto sin pesas.',
+  '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va trote en la mañana y bíceps y core en casa en la tarde.',
   '2027-02-20':'5K de control: reemplaza la tirada larga. Con ese tiempo fijo el ritmo del 21K; anótalo en Progreso → Tests.',
   '2027-04-03':'Probablemente hay partido hoy. No recomiendo juntarlo con el 21K de mañana: lo más sensato es saltarlo; si juegas, el 21K va sin meta de tiempo y con las piernas cargadas.',
   '2027-04-04':'¡Hoy es el 21K de Viña! Terminar cómodo y sin dolor, con pausas de caminata si hacen falta.',
@@ -714,7 +714,7 @@ const WEEK_NOTE = {
 /* Carrera: km de la semana, tirada larga y calidad (lunes → plan). Se editan desde la pestaña Trote. */
 const RUN_PLAN = {
   '2026-12-21':{km:6,  long:0, fixedLong:true, easy:20},
-  '2026-12-28':{km:4,  long:4},
+  '2026-12-28':{km:7,  long:4, easy:20},
   '2027-01-04':{km:10, long:5},
   '2027-01-11':{km:12, long:6},
   '2027-01-18':{km:9,  long:5},
@@ -826,7 +826,7 @@ function exFor(k, date, sk){
 const SLEEP_PLAN = {bed:'00:00', wake:'07:00'};
 const sleepPlan = () => Object.assign({}, SLEEP_PLAN, S.settings.sleep || {});
 /* Carbohidratos por día (dom a sáb). En la playa, la semana 1 y la del 21K cambia el reparto, no el promedio. */
-const C_DAYS = {pre:[320,480,430,430,480,430,580], playa:[320,480,430,430,480,430,430], sem1:[320,480,480,480,480,430,480], club:[320,480,480,430,480,430,580], sem14:[580,430,430,380,400,400,580]};
+const C_DAYS = {pre:[320,480,430,480,430,430,580], playa:[320,480,430,430,480,430,430], sem1:[320,480,480,480,480,480,430], club:[320,480,480,430,480,430,580], sem14:[580,430,430,380,400,400,580]};
 const C_MEAN = {pre:450, club:3200 / 7};
 const MACROS = {pre:{p:140, c:450, g:90}, club:{p:140, c:460, g:90}};
 const isClubTime = date => date >= clubStart();
@@ -850,8 +850,8 @@ function dayType(date){
   if (ph === 'playa') return 'Día de playa';
   if (ph === 'club') return parse(date).getDay() === 6 ? 'Día de tirada larga' : 'Día de fuerza';
   if (has('tirada27')) return 'Día de tirada larga';
-  if (has('w1ano') || has('s14Act') || has('s14Sab')) return 'Día suave';
-  if (has('vel27') || has('calidad27') || has('w1campo')) return 'Día doble';
+  if (has('s14Act') || has('s14Sab')) return 'Día suave';
+  if (keys.length > 1) return 'Día doble';
   return 'Día de fuerza';
 }
 const INTERM = {0:'2×5 min',1:'2×5 min',2:'3×5 min'};
@@ -1554,7 +1554,7 @@ function runPlanCardHTML(){
     ${row('Trote suave', 'easy', rp.easy, 'min')}
     ${mon === PLAYA_MON ? '' : `<div class="field"><span class="label">Calidad (intermitente o tempo)</span>${seg('runq', rp.q, [['plan', 'Según el plan'], ['suave', 'Trote suave'], ['off', 'Sin calidad']])}${rp.q === 'plan' && QUAL_PLAN[wk] ? `<p class="muted sm">${esc(QNAME[QUAL_PLAN[wk][0]])}: ${esc(QUAL_PLAN[wk][1])}.</p>` : ''}</div>`}`;
   if (ph === 'club' && matchWeek(mon) && wk !== 13 && mon < RACE) h += '<p class="muted sm">Con partido, la calidad de carrera la hace la práctica del club. Sin partido o en la semana 13, el jueves en la mañana va el tempo.</p>';
-  if (mon === WEEK1) h += '<p class="muted sm">El trote de esta semana va el viernes 1 de enero, con el gimnasio cerrado.</p>';
+  if (mon === WEEK1) h += '<p class="muted sm">El trote suave va el miércoles 30 y el continuo, el viernes 1 de enero.</p>';
   if (rp.fixedLong && mon !== PLAYA_MON) h += `<p class="muted sm">${mon === '2027-03-29' ? 'La tirada de esta semana es el 21K del domingo 4 de abril.' : mon === '2027-02-15' ? 'El sábado de esta semana va el 5K de control en vez de la tirada.' : 'Esta semana no hay tirada larga.'}</p>`;
   if (mon >= clubStart() && mon < RACE) h += `<div class="field"><span class="label">Partido el sábado</span>${seg('nomatch', matchWeek(mon) ? 'si' : 'no', [['si', 'Sí hay partido'], ['no', 'No hay partido']])}<p class="muted sm">Sin partido, el sábado pasa a ser tirada larga.</p></div>`;
   if (ph === 'pre' || ph === 'club') h += `<p class="muted sm">${wk >= 2 && wk <= 4 ? 'Semanas 2 a 4: trota 4 min y camina 1 min. ' : ''}Si la rodilla duele 3 o más sobre 10 o amanece hinchada, no trotes: haz bici o elíptica el mismo tiempo.</p>`;
