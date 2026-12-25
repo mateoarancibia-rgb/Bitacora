@@ -21,11 +21,11 @@ La proteína (140 g) y las grasas (90 g) quedan iguales todos los días. Lo que 
 
 | Día | Qué toca (pretemporada; entre paréntesis, en el club) | Proteína | Carbos | Grasas | kcal |
 |---|---|---|---|---|---|
-| Lunes | velocidad y Pierna A (gimnasio de piernas y práctica) | 140 g | 480 g | 90 g | 3.290 |
-| Martes | Torso A (práctica) | 140 g | 430 g (en el club 480 g) | 90 g | 3.090 (en el club 3.290) |
-| Miércoles | calidad de carrera y calistenia (tirada larga y gimnasio de torso) | 140 g | 480 g (en el club 430 g) | 90 g | 3.290 (en el club 3.090) |
-| Jueves | Pierna B (práctica) | 140 g | 430 g (en el club 480 g) | 90 g | 3.090 (en el club 3.290) |
-| Viernes | trote suave y Torso B (gimnasio corto) | 140 g | 430 g | 90 g | 3.090 |
+| Lunes | Torso A (gimnasio de piernas y práctica) | 140 g | 430 g (en el club 480 g) | 90 g | 3.090 (en el club 3.290) |
+| Martes | velocidad y Pierna A (práctica) | 140 g | 480 g | 90 g | 3.290 |
+| Miércoles | calistenia, bíceps y core (tirada larga y gimnasio de torso) | 140 g | 430 g | 90 g | 3.090 |
+| Jueves | calidad de carrera y Pierna B (práctica) | 140 g | 480 g | 90 g | 3.290 |
+| Viernes | Torso B (gimnasio corto) | 140 g | 430 g | 90 g | 3.090 |
 | Sábado | tirada larga (partido) | 140 g | 580 g | 90 g | 3.690 |
 | Domingo | descanso | 140 g | 320 g | 90 g | 2.650 |
 
