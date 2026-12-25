@@ -383,7 +383,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v52';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v53';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-25';      // día 1: playa
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -557,8 +557,8 @@ Object.assign(SESS, {
   w1piernaB:{name:'Pierna B: 1RM de peso muerto',time:'~75 min',pre:'Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y granjero con una serie menos.',
     items:['kneeBlock','rmDl','rdl','hip','granjero'],
     over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2},granjero:{sets:2}}},
-  w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa. Sin flexiones, para que hombros y tríceps lleguen frescos al 1RM de fondos, que pasa a mañana con el Torso B.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
-  w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el sábado porque el viernes 1 el gimnasio está cerrado. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
+  w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa, sin pesas.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
+  w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el miércoles para tener todos los RM antes del 1 de enero. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
     items:['calHom','militar','supinas','bancaP','remoM','rmFon','curlB','pallof'],
     over:{militar:{sets:3,reps:5,s27:45},supinas:{sets:2,reps:7,repsLabel:'6–8',s27:15},bancaP:{sets:2},remoM:{sets:2},curlB:{sets:2},pallof:{sets:2}},
     pairs:[{a:'militar',b:'supinas',note:'Alterna una serie de militar con una de supinas, y descansa.'},{a:'bancaP',b:'remoM',note:'Alterna una serie de banca con pausa con una de remo, y descansa.'}]},
@@ -634,7 +634,7 @@ const DAY_PLAN_NEW = {0:['fondo'],1:['piernaA'],2:['torsoA'],3:['carrera'],4:['t
 const DAY_OVERRIDE = {'2026-12-23':['bisagra']};   // último día del reto anterior
 /* ---------------- Plan 2027: calendario y reglas ---------------- */
 const PLAYA_DAYS = {'2026-12-25':['pl25'], '2026-12-26':['pl26'], '2026-12-27':['pl27']};
-const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['calis27'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano'], '2027-01-02':['w1torsoB'], '2027-01-03':['desc27']};
+const WEEK1_DAYS = {'2026-12-28':['w1campo','w1torsoA'], '2026-12-29':['w1piernaA'], '2026-12-30':['w1torsoB'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
 const PRE_DAYS = {0:['desc27'], 1:['vel27','piernaA27'], 2:['suave27','torsoA27'], 3:['calis27'], 4:['calidad27','piernaB27'], 5:['torsoB27'], 6:['tirada27','brazos27']};
 const SEM14_DAYS = {0:['dia21k'], 1:['s14Sq','cancha27'], 2:['cancha27'], 3:['s14Cal','clubCorto'], 4:['cancha27'], 5:['s14Act'], 6:['s14Sab']};
 function clubStart(){ const c = S.settings && S.settings.clubStart; return validDate(c) ? mondayOf(c) : CLUB_DEFAULT; }
@@ -1775,7 +1775,7 @@ function testsHTML(){
   const by = {}; S.tests.forEach((t, id) => { (by[t.test] = by[t.test] || []).push(Object.assign({id}, t)); });
   Object.values(by).forEach(a => a.sort((x, y) => y.date.localeCompare(x.date)));
   const shown = TESTS.filter(t => !t.legacy || by[t.k]);
-  let h = '<div class="card pad stack"><div class="stack-sm"><h2 class="h">Tests</h2><p class="muted">Los tests van dentro de las sesiones de la semana 1 (del lunes 28 al sábado 2). Se repiten en la semana 8 (5 km el sábado 20 de febrero) y en la primera semana de junio. La primera vez es tu punto de partida. Los 1RM son de una sola repetición.</p></div><div>';
+  let h = '<div class="card pad stack"><div class="stack-sm"><h2 class="h">Tests</h2><p class="muted">Los tests van dentro de las sesiones de la semana 1 (del lunes 28 al jueves 31). Se repiten en la semana 8 (5 km el sábado 20 de febrero) y en la primera semana de junio. La primera vez es tu punto de partida. Los 1RM son de una sola repetición.</p></div><div>';
   shown.forEach(t => {
     const a = by[t.k] || []; const cur = a[0], prev = a[1];
     let delta = '';
