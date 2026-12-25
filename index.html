@@ -374,7 +374,7 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 'use strict';
 
 /* ---------------- Plan ---------------- */
-const START = '2026-12-15';           // primer día con datos: todo el historial se conserva
+const START = '2026-12-25';           // primer día de la bitácora: lo anterior se borró a pedido
 const WEEK0 = '2026-12-14';           // lunes de la semana 1 del reto de 17 días (ya terminado)
 const TOTAL_DAYS = 17;
 const dayNum = s => daysBetween(START, s) + 1;
@@ -383,16 +383,17 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v51';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v52';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-25';      // día 1: playa
-const PREVIA = '2026-12-24';          // víspera: sin sesión, solo muestra lo que viene
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
-const PLAN_DAYS = 372;
+const PLAN_DAYS = 365;               // del 1 de enero al 31 de diciembre de 2027
+const YEAR1 = '2027-01-01', BASE_DAYS = 7;   // del 25 al 31 de diciembre: base inicial
 const WEEK1 = '2026-12-28';           // lunes de la semana 1 (tests dentro de sesiones completas)
 const RACE = '2027-04-04';            // 21K de Viña
 const CLUB_DEFAULT = '2027-03-08';    // lunes en que parte el club (se cambia en Ajustes)
-const planDay = s => daysBetween(PLAN_START, s) + 1;
+const planDay = s => daysBetween(YEAR1, s) + 1;
+const dayTxt = s => s < YEAR1 ? `Base inicial, día ${daysBetween(PLAN_START, s) + 1} de ${BASE_DAYS}` : s > PLAN_END ? 'Plan 2027 terminado' : `Día ${planDay(s)} de ${PLAN_DAYS}`;
 const planWeek = s => s < PLAN_START ? -1 : s < WEEK1 ? 0 : Math.floor(daysBetween(WEEK1, s) / 7) + 1;
 const GROUP_KNEE = 'Mini-sesión de rodilla';
 
@@ -540,7 +541,6 @@ const SESS = {
 };
 /* ---------------- Plan 2027: sesiones ---------------- */
 Object.assign(SESS, {
-  previa27:{name:'Víspera del plan',slot:'Plan 2027',rest:true,previa:true,time:'',items:[]},
   /* Playa (25–27 dic) */
   pl25:{name:'Playa: trote y circuito',time:'~45 min',pre:'Sin gimnasio: trote suave y peso corporal. Sin saltos, sprints, pistol squat ni bajadas a una pierna.',items:['plTrote','plFlex','plPica','plPlancha','plPuente','plCurl']},
   pl26:{name:'Playa: trote y circuito',time:'~45 min',pre:'Igual que ayer, con las flexiones con los pies elevados. Sin saltos ni sprints.',items:['plTrote2','plFlexPies','plPica','plPlLat','plDead','plCurl','plDomBarra']},
@@ -672,7 +672,6 @@ function basePlan(date){
 }
 const movable = date => basePlan(date).filter(k => !FIXED.includes(k) && k !== 'desc27');
 function dayPlan(date){
-  if (date === PREVIA) { const id = sessionId(date, 'carrera'); return S.sessions.has(id) || S.drafts.has(id) ? ['previa27','carrera'] : ['previa27']; }
   if (DAY_OVERRIDE[date]) return DAY_OVERRIDE[date];
   if (date < PLAN_START) return (date < PLAN_CHANGE ? DAY_PLAN_OLD : DAY_PLAN_NEW)[parse(date).getDay()];
   const own = basePlan(date), src = planSrc(date);
@@ -952,13 +951,16 @@ const Local = {
   clear(){ try { localStorage.removeItem(LS_KEY); } catch (e) {} },
 };
 const DEL = Symbol('delete');
-// Reinicio del 23 nov: se borra una sola vez lo registrado antes (entrenamientos, trotes, tests, check-ins y fotos).
-const PURGE_BEFORE = '2026-12-14', PURGE_KEY = 'bitacora-borrado-antes-2026-12-14';
+// Reinicio del 25 dic (a pedido): una sola vez, saca todo lo registrado antes. Queda una copia aparte que se descarga o se borra en Ajustes.
+const PURGE_BEFORE = '2026-12-25', PURGE_KEY = 'bitacora-borrado-antes-2026-12-25', OLD_KEY = 'bitacora-copia-anterior';
 const purgeDone = (() => { try { return localStorage.getItem(PURGE_KEY) === '1'; } catch (e) { return true; } })();
+const oldCopy = () => { try { return JSON.parse(localStorage.getItem(OLD_KEY) || 'null'); } catch (e) { return null; } };
 function purgeLocal(){
   if (purgeDone) return;
-  const o = Local.read();
-  ['sessions','checkins','cardio','tests'].forEach(col => { const m = o[col]; if (!m) return; Object.keys(m).forEach(id => { const d = (m[id] && m[id].date) || String(id).slice(0, 10); if (d < PURGE_BEFORE) delete m[id]; }); });
+  const o = Local.read(), old = oldCopy() || {}; let n = 0;
+  ['sessions','checkins','cardio','tests','body'].forEach(col => { const m = o[col]; if (!m) return; Object.keys(m).forEach(id => { const d = (m[id] && m[id].date) || String(id).slice(0, 10); if (d < PURGE_BEFORE) { (old[col] = old[col] || {})[id] = m[id]; delete m[id]; n++; } }); });
+  if (!n) return;
+  try { localStorage.setItem(OLD_KEY, JSON.stringify(old)); } catch (e) { return; }   // sin copia no se borra
   Local.write(o);
 }
 // Cambios de ejercicio de un día puntual (fecha_sesión: {ejercicio: reemplazo}).
@@ -1253,15 +1255,13 @@ function render(){
   const fn = {hoy:viewHoy, trote:viewTrote, progreso:viewProgreso, historial:viewHistorial}[S.view];
   $('#v-' + S.view).innerHTML = fn();
 }
-const previaTxt = () => todayISO() === PREVIA ? 'Mañana empieza el plan 2027' : 'Víspera del plan 2027';
 function chipText(date){
-  if (date === PREVIA) return previaTxt();
   if (date < PLAN_START) { const n = dayNum(date); return n >= 1 && n <= TOTAL_DAYS ? `Reto · día ${n} de ${TOTAL_DAYS}` : 'Rugby + 21K'; }
   const left = daysBetween(date, RACE), wk = planWeek(date), a = wk === 0 ? 'Playa' : `Semana ${wk}`;
   if (left > 1) return `${a} · 21K en ${left} días`;
   if (left === 1) return `${a} · mañana es el 21K`;
   if (left === 0) return `${a} · ¡hoy es el 21K!`;
-  return `${a} · día ${planDay(date)} de ${PLAN_DAYS}`;
+  return `${a} · ${dayTxt(date).toLowerCase()}`;
 }
 function renderHeader(){ $('#weekChip').textContent = chipText(S.date); }
 function renderBanner(){
@@ -1273,10 +1273,10 @@ function renderBanner(){
 }
 function dateNav(){
   const isToday = S.date === todayISO();
-  const sub = S.date === PREVIA ? previaTxt() : S.date >= PLAN_START ? `Día ${planDay(S.date)} de ${PLAN_DAYS} · ${weekLabel(S.date)}` : `Día ${dayNum(S.date)} · ${weekLabel(S.date)}`;
+  const sub = S.date >= PLAN_START ? `${dayTxt(S.date)} · ${weekLabel(S.date)}` : `Día ${dayNum(S.date)} · ${weekLabel(S.date)}`;
   return `<div class="datenav">
     <button class="btn icon" type="button" data-act="day" data-d="-1" aria-label="Día anterior"${S.date <= START ? ' disabled' : ''}>${ICON.left}</button>
-    <label class="datebtn"><b>${esc(dayLabel(S.date))}</b><small>${isToday ? 'Hoy · ' : ''}${esc(sub)}</small><input type="date" id="datePick" value="${S.date}" min="${START}" aria-label="Elegir fecha"></label>
+    <label class="datebtn"><b>${esc(dayLabel(S.date))}</b><small>${isToday ? 'Hoy · ' : S.date === addDays(todayISO(), 1) ? 'Mañana · ' : ''}${esc(sub)}</small><input type="date" id="datePick" value="${S.date}" min="${START}" aria-label="Elegir fecha"></label>
     <button class="btn icon" type="button" data-act="day" data-d="1" aria-label="Día siguiente">${ICON.right}</button>
   </div>`;
 }
@@ -1298,26 +1298,14 @@ function viewHoy(){
   const L = null;
   let h = dateNav();
   [noteFor(date), WEEK_NOTE[mondayOf(date)], planSrc(date) !== date ? `Cambiado por ti: este día lleva lo del ${shortDay(planSrc(date))}.` : ''].filter(Boolean).forEach(n => { h += `<div class="banner">${esc(n)}</div>`; });
-  const previa = SESS[sk].previa ? previaHTML(sk) : '';
-  h += previa + bodyCardHTML(date) + nutriCardHTML(date);
+  h += bodyCardHTML(date) + nutriCardHTML(date);
   if (keys.length > 1) h += `<div class="seg slots" role="tablist" aria-label="Sesión del día">${keys.map((k, i) => `<button type="button" role="tab" aria-selected="${i === S.sessIdx}" data-act="slot" data-i="${i}"><b>${esc(SESS[k].slot || (k === 'carrera' ? 'Hoy' : 'Día'))}</b>${esc(SESS[k].name)}</button>`).join('')}</div>`;
-  if (!previa) h += sessionHTML(date, sk, L);
+  h += sessionHTML(date, sk, L);
   h += swapHTML(date) + fotoCardHTML(date);
   return h;
 }
-/* Víspera: hoy no hay sesión; muestra el día 1 y la primera semana completa */
 const planNames = keys => keys.map(k => SESS[k].name).join(' + ') || 'Descanso';
 const swapName = date => { const mv = movable(planSrc(date)), fx = basePlan(date).filter(k => FIXED.includes(k)); return mv.length ? planNames(mv) : fx.length ? 'Solo ' + planNames(fx).toLowerCase() : 'Descanso'; };
-function previaHTML(sk){
-  const d1 = PLAN_START;
-  let h = `<div class="session" data-sk="${sk}"><div class="sess-head"><div><h2>${esc(previaTxt())}</h2><p class="sess-meta">Hoy no hay sesión. Esto es lo del ${esc(dayLabel(d1).toLowerCase())}, tu día 1 de ${PLAN_DAYS}.</p></div></div>`;
-  dayPlan(d1).forEach(x => {
-    h += `<div class="ex"><div class="ex-title"><h3>${esc(SESS[x].name)}</h3><p class="presc txt">${esc(SESS[x].time)}</p></div><div>${keysFor(d1, x).map(k => `<div class="entry"><div class="entry-main"><b>${esc(exFor(k, d1, x).name)}</b><p class="muted sm">${esc(prescription(k, d1, x))}</p></div></div>`).join('')}</div></div>`;
-  });
-  h += `<div class="ex"><button class="btn primary block" type="button" data-act="goday" data-date="${d1}">Abrir el día 1</button></div>`;
-  h += `<div class="ex"><span class="label">Después</span><div class="stack-sm">${Array.from({length:9}, (_, i) => addDays(d1, i + 1)).map(d => `<button class="btn daybtn" type="button" data-act="goday" data-date="${d}"><b>${esc(shortDay(d))}</b><span>${esc(planNames(dayPlan(d)))}</span></button>`).join('')}</div></div>`;
-  return h + '</div>';
-}
 /* Cambiar un día por otro de la misma semana (gimnasio cerrado, viaje, poco tiempo) */
 const dayHasLog = date => allSessions().some(x => x.date === date && sessionHasData(x));
 const weekDays = date => Array.from({length:7}, (_, i) => addDays(mondayOf(date), i));
@@ -1833,6 +1821,7 @@ function settingsHTML(){
     <div class="field"><span class="label">Meta de comida (g por día, promedio de la semana)</span><div class="grid3">${[['p','Proteína'],['c','Carbos'],['g','Grasas']].map(([f, n]) => `<div class="field"><label class="label" for="mac-${f}">${n}</label><input class="num" id="mac-${f}" inputmode="numeric" autocomplete="off" data-mac="${f}" value="${mt[f]}"></div>`).join('')}</div><p class="muted sm">${kc(kcalOf(mt.p, mt.c, mt.g))} kcal al día${mt.custom ? ', ajustadas por ti' : ' según el plan'}. Usa números cerrados.${mt.custom ? '' : ''}</p>${mt.custom ? '<button class="btn sm" type="button" data-act="macroreset">Volver a la meta del plan</button>' : ''}</div>
     <div class="field"><span class="label">Respaldo</span><p class="muted sm">Tus registros viven solo en este teléfono. Exporta un respaldo cada semana y guárdalo en Archivos o mándatelo por correo.${lastBackupText()}</p>
     <div class="row"><button class="btn primary" type="button" data-act="export">Exportar respaldo</button><label class="btn" for="importIn">Importar respaldo</label><input type="file" id="importIn" accept="application/json,.json" hidden></div></div>
+    ${oldCopy() || S.oldFotos ? `<div class="field"><span class="label">Registros anteriores al 25 dic</span><p class="muted sm">Ya no cuentan ni aparecen en la bitácora. Queda una copia en este teléfono por si la quieres guardar.</p><div class="row"><button class="btn sm" type="button" data-act="oldexport">Descargar copia</button><button class="btn sm danger" type="button" data-act="olddel">Borrar copia</button></div></div>` : ''}
     <div class="field"><span class="label">Versión de la app</span><p class="muted sm">${APP_V} · plan 2027. Se actualiza sola al abrirla con internet; tus registros no se tocan.</p><div class="row"><button class="btn sm" type="button" data-act="appupdate">Buscar actualización</button></div></div></div>`;
 }
 function weekSummary(date){
@@ -2034,6 +2023,11 @@ function onClick(e){
       const sw = Object.assign({}, S.settings.swap); wk.forEach(d => { delete sw[d]; });
       if (put('settings', 'main', Object.assign({}, S.settings, {swap:sw})) === false) return;
       S.sessIdx = 0; S.swapOpen = false; toast('La semana vuelve al orden del plan'); render(); break;
+    }
+    case 'oldexport': exportBackup(true); break;
+    case 'olddel': {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toca de nuevo para borrar'; return; }
+      (async () => { try { for (const k of await Fotos.keys()) if (String(k).startsWith('old:')) await Fotos.del(k); localStorage.removeItem(OLD_KEY); S.oldFotos = 0; toast('Copia borrada'); } catch (e) { toast('No se pudo borrar la copia.'); } render(); })(); break;
     }
     case 'appupdate': checkUpdate(true); break;
     case 'slot': flushAll(); S.sessIdx = Number(b.dataset.i); render(); break;
@@ -2346,13 +2340,13 @@ async function init(){
 /* ---------------- Respaldo ---------------- */
 const BK_KEY = 'bitacora-ultimo-respaldo';
 function lastBackupText(){ let d = null; try { d = localStorage.getItem(BK_KEY); } catch (e) {} return d ? ` Último respaldo: ${dayLabel(d).toLowerCase()}.` : ' Todavía no exportas ninguno.'; }
-async function exportBackup(){
+async function exportBackup(old){
   flushAll();
-  const data = Local.read();
-  try { const fotos = {}; for (const k of await Fotos.keys()) fotos[k] = await Fotos.get(k); data.fotos = fotos; } catch (e) {}
+  const data = old ? (oldCopy() || {}) : Local.read();
+  try { const fotos = {}; for (const k of await Fotos.keys()) if (String(k).startsWith('old:') === !!old) fotos[String(k).replace(/^old:/, '')] = await Fotos.get(k); data.fotos = fotos; } catch (e) {}
   const body = JSON.stringify({app:'bitacora-rugby21k', version:1, exportedAt:new Date().toISOString(), data}, null, 1);
-  const name = `bitacora-respaldo-${todayISO()}.json`;
-  const done = () => { try { localStorage.setItem(BK_KEY, todayISO()); } catch (e) {} toast('Respaldo listo'); render(); };
+  const name = old ? 'bitacora-antes-del-25-dic.json' : `bitacora-respaldo-${todayISO()}.json`;
+  const done = () => { if (old) { toast('Copia lista'); return; } try { localStorage.setItem(BK_KEY, todayISO()); } catch (e) {} toast('Respaldo listo'); render(); };
   try {
     const file = new File([body], name, {type:'application/json'});
     if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Respaldo bitácora'}); done(); return; }
@@ -2390,8 +2384,14 @@ const Fotos = (() => {
 })();
 S.thumbs = new Map(); S.fullFoto = new Map(); S.prev = new Set(); S.fotosReady = false;
 async function loadThumbs(){
-  if (!purgeDone) { try { for (const k of await Fotos.keys()) { if (String(k).replace(/^prev:/, '') < PURGE_BEFORE) await Fotos.del(k); } } catch (e) {} try { localStorage.setItem(PURGE_KEY, '1'); } catch (e) {} }
-  try { const ks = await Fotos.keys(); for (const k of ks) { if (String(k).startsWith('prev:')) { S.prev.add(String(k).slice(5)); continue; } const v = await Fotos.get(k); if (v && v.thumb) S.thumbs.set(k, v.thumb); } } catch (e) {}
+  if (!purgeDone) {
+    try {
+      for (const k of await Fotos.keys()) { const id = String(k); if (id.startsWith('old:') || id.replace(/^prev:/, '') >= PURGE_BEFORE) continue; await Fotos.set('old:' + id, await Fotos.get(k)); await Fotos.del(k); }
+      localStorage.setItem(PURGE_KEY, '1');
+    } catch (e) {}
+  }
+  try { S.oldFotos = (await Fotos.keys()).filter(k => String(k).startsWith('old:')).length; } catch (e) {}
+  try { const ks = await Fotos.keys(); for (const k of ks) { if (String(k).startsWith('old:')) continue; if (String(k).startsWith('prev:')) { S.prev.add(String(k).slice(5)); continue; } const v = await Fotos.get(k); if (v && v.thumb) S.thumbs.set(k, v.thumb); } } catch (e) {}
   S.fotosReady = true; scheduleRender();
 }
 function shrink(file, max, q){
@@ -2433,7 +2433,7 @@ function fotoCardHTML(date){
   const has = S.thumbs.has(date);
   if (has && !S.fullFoto.has(date)) Fotos.get(date).then(v => { if (v && v.full) { S.fullFoto.set(date, v.full); const im = $('#fotoImg'); if (im && S.date === date) im.src = v.full; } }).catch(() => {});
   const src = S.fullFoto.get(date) || S.thumbs.get(date) || '';
-  return `<div class="card pad stack" id="fotoCard"><div class="row between"><span class="label">Foto del día${date < PREVIA && dayNum(date) <= TOTAL_DAYS ? ` · ${dayNum(date)} de ${TOTAL_DAYS}` : ''}</span>${has ? '<button class="btn sm ghost" type="button" data-act="fotodel">Quitar</button>' : ''}</div>
+  return `<div class="card pad stack" id="fotoCard"><div class="row between"><span class="label">Foto del día</span>${has ? '<button class="btn sm ghost" type="button" data-act="fotodel">Quitar</button>' : ''}</div>
     ${has ? `<img class="foto" id="fotoImg" src="${src}" alt="Foto del ${esc(dayLabel(date).toLowerCase())}">` : '<label class="foto-empty" for="fotoIn">Toca para agregar la foto de hoy</label>'}
     ${has ? '<label class="btn block" for="fotoIn">Cambiar foto</label>' : ''}${S.prev.has(date) ? '<button class="btn block ghost" type="button" data-act="fotoprev">Recuperar la foto anterior</button>' : ''}<input type="file" id="fotoIn" accept="image/*" hidden></div>`;
 }
