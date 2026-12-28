@@ -323,11 +323,10 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 .run-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .run-row>span,.run-row>label{flex:1 1 0;min-width:0;font-weight:600;font-size:15px;line-height:1.25}
 .run-row .stepper.mini{flex:0 0 190px}
-.esq-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.3}
-.esq-row time{color:var(--muted);font-variant-numeric:tabular-nums}
-.esq-row.train span{font-weight:700}
-.esq-row.drop span{font-weight:700;color:var(--accent)}
-.guide summary .esq-d{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:10px}
+.esq-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.esq-row:first-of-type{border-top:0}
+.drop-add{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.drop-add .btn{padding:0;min-width:0}
 .daybtn{justify-content:flex-start;text-align:left;gap:12px;width:100%;padding:9px 14px;line-height:1.25}
 .daybtn b{flex:none;min-width:50px}
 .daybtn span{font-weight:500}
@@ -390,7 +389,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v61';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v62';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1230,7 +1229,7 @@ function bwOn(date, list){ let kg = null; for (const w of list) { if (w.date <= 
 function setBody(date, patch, delay){
   if (S.mode === 'readonly') { toast('Solo lectura: no puedes editar esta bitácora.'); return; }
   if (bodyPend.rec && bodyPend.date !== date) flushBody();
-  const base = bodyRec(date) || {date, kg:null, sleep:sleepOf(date), quality:null, bed:null, wake:null, nap:null, p:null, c:null, g:null};
+  const base = bodyRec(date) || {date, kg:null, fat:null, sleep:sleepOf(date), quality:null, bed:null, wake:null, nap:null, p:null, c:null, g:null};
   bodyPend.date = date; bodyPend.rec = Object.assign({}, base, patch, {date});
   clearTimeout(bodyPend.t);
   if (delay) { setSave('dirty'); bodyPend.t = setTimeout(flushBody, delay); } else flushBody();
@@ -1239,8 +1238,8 @@ function flushBody(){
   clearTimeout(bodyPend.t);
   const r = bodyPend.rec; if (!r) return;
   bodyPend.rec = null; bodyPend.date = null;
-  if (r.kg == null && r.sleep == null && !r.quality && !r.bed && !r.wake && r.nap == null && r.p == null && r.c == null && r.g == null) { if (S.body.has(r.date)) remove('body', r.date); else if (!queues.size && !timers.size) idleSave(); return; }
-  put('body', r.date, {date:r.date, kg:r.kg ?? null, sleep:r.sleep ?? null, quality:r.quality || null, bed:r.bed || null, wake:r.wake || null, nap:r.nap ?? null, p:r.p ?? null, c:r.c ?? null, g:r.g ?? null});
+  if (r.kg == null && r.fat == null && r.sleep == null && !r.quality && !r.bed && !r.wake && r.nap == null && r.p == null && r.c == null && r.g == null) { if (S.body.has(r.date)) remove('body', r.date); else if (!queues.size && !timers.size) idleSave(); return; }
+  put('body', r.date, {date:r.date, kg:r.kg ?? null, fat:r.fat ?? null, sleep:r.sleep ?? null, quality:r.quality || null, bed:r.bed || null, wake:r.wake || null, nap:r.nap ?? null, p:r.p ?? null, c:r.c ?? null, g:r.g ?? null});
 }
 
 /* ---------------- Render general ---------------- */
@@ -1450,10 +1449,11 @@ function sessFoot(s){
 function bodyCardHTML(date){
   const rec = bodyRec(date); const r = rec || {};
   const kg = r.kg ?? null, q = r.quality || null, sl = sleepOf(date);
-  const has = !!(rec && (r.kg != null || r.sleep != null || r.quality || r.bed || r.wake || r.nap != null));
+  const has = !!(rec && (r.kg != null || r.fat != null || r.sleep != null || r.quality || r.bed || r.wake || r.nap != null));
   const pl = sleepPlan();
   if (has && S.bodyEdit !== date) {
     const parts = [kg != null ? `${fmt(kg)} kg` : 'sin peso', sl != null ? `${hmTxt(sl)} de sueño` : 'sueño sin anotar'];
+    if (r.fat != null) parts.splice(1, 0, `${fmt(r.fat)} % grasa`);
     if (r.bed && r.wake) parts.push(`${r.bed} → ${r.wake}`);
     if (r.nap != null) parts.push(napTxt(r.nap));
     if (q) parts.push(`durmió ${QUAL[q].toLowerCase()}`);
@@ -1465,6 +1465,9 @@ function bodyCardHTML(date){
   return `<div class="card pad stack" id="bodyCard">
     <div class="grid2">
       <div class="field"><label class="label" for="bodyKg">Peso (kg)</label><input class="num" id="bodyKg" inputmode="decimal" autocomplete="off" data-body="kg" value="${esc(inp(kg))}" placeholder="—"></div>
+      <div class="field"><label class="label" for="bodyFat">Grasa (%)</label><input class="num" id="bodyFat" inputmode="decimal" autocomplete="off" data-body="fat" value="${esc(inp(r.fat))}" placeholder="—"></div>
+    </div>
+    <div>
       <div class="field"><span class="label" id="bsl-l">Sueño (h:min)</span><div class="stepper mini"><button class="btn icon" type="button" data-act="bsleep" data-d="-0.25" aria-label="15 minutos menos">−</button><output id="bslOut" aria-labelledby="bsl-l" aria-live="polite"><b>${sl == null ? '—' : hmClock(sl)}</b></output><button class="btn icon" type="button" data-act="bsleep" data-d="0.25" aria-label="15 minutos más">+</button></div></div>
     </div>
     <div class="grid2">
@@ -1567,65 +1570,47 @@ function runPlanCardHTML(){
   h += `<div class="row">${rp.edited ? '<button class="btn sm" type="button" data-act="runreset">Volver al plan</button>' : ''}</div>${scale}</div>`;
   return h;
 }
-/* Pestaña Semana: esquema de guía (no se marca ni cuenta como incumplido) y horas de drop.
-   Horas en settings.drop = {fecha: horas}; meta en settings.dropGoal. */
+/* Pestaña Semana: un esquema general, igual para todas las semanas, y las horas de drop de la semana.
+   Horas en settings.drop = {lunes: horas}; meta en settings.dropGoal. */
 const DROP_START = '2027-01-04';
-const GYM_AT = {w1campo:'08:30', w1piernaA:'10:30', w1torsoA:'10:00', w1torsoB:'10:00', w1piernaB:'10:00', w1suave:'19:00', w1ano:'Libre', torsoA27:'10:00', piernaA27:'10:00', calis27:'10:00', piernaB27:'10:00', torsoB27:'10:00', vel27:'19:00', calidadPM:'19:00', tirada27:'19:00'};
-const DROP_DAY = {1:[['07:30–09:30',2],['12:00–13:00',1],['16:30–20:30',4]], 2:[['07:30–09:30',2],['12:00–13:00',1],['15:15–18:15',3]], 3:[['07:30–09:30',2],['12:00–13:00',1],['16:30–20:30',4]], 4:[['07:30–09:30',2],['12:00–13:00',1],['15:15–18:15',3]], 5:[['07:30–09:30',2],['12:00–13:00',1],['17:30–20:30',3]], 6:[['07:30–12:30',5],['14:00–17:00',3]], 0:[]};
-const dropPlan = date => date < DROP_START || !['pre'].includes(phaseOf(date)) ? 0 : sum(DROP_DAY[parse(date).getDay()].map(x => x[1]));
-const dropH = date => Number((S.settings.drop || {})[date]) || 0;
+const ESQ_DIAS = [
+  ['Lun', 'Torso A', 'Playa 14:00–16:00', 7],
+  ['Mar', 'Piernas: sentadilla', 'Piscina 14:00 · velocidad y trote suave 19:00', 6],
+  ['Mié', 'Calistenia, bíceps y core', 'Playa 14:00–16:00', 7],
+  ['Jue', 'Piernas: peso muerto', 'Piscina 14:00 · trote rápido 19:00', 6],
+  ['Vie', 'Torso B', 'Playa 14:00–17:00', 6],
+  ['Sáb', '—', 'Trote largo 19:00', 8],
+  ['Dom', '—', 'Descanso y playa', 0]];
+const ESQ_BASE = [['07:00', 'Despertar'], ['10:00', 'Gym, de lunes a viernes'], ['13:00', 'Almuerzo: se rompe el ayuno'], ['21:00', 'Última comida, a más tardar'], ['00:00', 'A dormir']];
+const ESQ_DROP = [['Lun y mié', '07:30–09:30 · 12:00–13:00 · 16:30–20:30'], ['Mar y jue', '07:30–09:30 · 12:00–13:00 · 15:15–18:15'], ['Vie', '07:30–09:30 · 12:00–13:00 · 17:30–20:30'], ['Sáb', '07:30–12:30 · 14:00–17:00']];
 const dropGoal = () => { const g = Number(S.settings.dropGoal); return g > 0 ? g : 40; };
-const dropWeek = mon => sum(Array.from({length:7}, (_, i) => dropH(addDays(mon, i))));
-function esquema(date){
-  const ph = phaseOf(date), dow = parse(date).getDay(), rows = [];
-  const add = (t, w, c) => rows.push([t, w, c || '']);
-  const keys = dayPlan(date).filter(k => k !== 'desc27');
-  if (ph !== 'sem1' && ph !== 'pre') {
-    if (!keys.length) add('Libre', 'Descanso');
-    keys.forEach(k => add(SESS[k].slot === 'Noche' ? SESS[k].time : SESS[k].slot === 'AM' ? 'Mañana' : SESS[k].slot === 'PM' ? 'Tarde' : 'Libre', SESS[k].name, 'train'));
-    return rows;
-  }
-  add('07:00', 'Despertar, agua y luz natural');
-  keys.forEach(k => {
-    const t = dow === 6 ? (date >= '2027-03-01' || k !== 'tirada27' ? '18:00' : '19:00') : dow === 0 ? 'Libre' : (GYM_AT[k] || 'Libre');
-    add(t, SESS[k].name, 'train');
-  });
-  if (date >= DROP_START) DROP_DAY[dow].forEach(([t]) => add(t, 'Drop', 'drop'));
-  else if (dow) add('Libre', 'Drop: las horas que alcances', 'drop');
-  add('13:00', 'Almuerzo: se rompe el ayuno');
-  if (dow === 2 || dow === 4) add('14:00–15:00', 'Piscina');
-  else if (dow === 1 || dow === 3) add(date >= DROP_START ? '14:00–16:00' : '14:00–17:00', 'Playa');
-  else if (dow === 5) add('14:00–17:00', 'Playa');
-  else if (dow === 0) add('Libre', 'Playa y descanso');
-  add(dow === 6 ? '17:00' : dow === 2 || dow === 4 ? '16:30' : '16:00', 'Colación');
-  if ([1, 3, 5].includes(dow)) add('18:30', 'Once');
-  add(dow === 2 || dow === 4 ? '20:00' : dow === 6 ? '20:15' : '20:30', 'Cena, antes de las 21:00');
-  add('00:00', 'A dormir');
-  const key = t => t === 'Libre' ? '12:59' : t === '00:00' ? '24:00' : t.slice(0, 5);
-  return rows.map((r, i) => [r, i]).sort((a, b) => key(a[0][0]).localeCompare(key(b[0][0])) || a[1] - b[1]).map(x => x[0]);
+const dropWeek = mon => sum(weekDays(mon).map(d => Number((S.settings.drop || {})[d]) || 0));
+function setDrop(mon, v){
+  const all = Object.assign({}, S.settings.drop); weekDays(mon).forEach(d => { delete all[d]; });
+  v = Math.max(0, Math.min(120, Math.round(v * 2) / 2)); if (v) all[mon] = v;
+  return put('settings', 'main', Object.assign({}, S.settings, {drop:all}));
 }
 function dropCardHTML(mon){
-  const free = mon < DROP_START, tot = dropWeek(mon), goal = dropGoal(), h1 = v => fmt(Math.round(v * 10) / 10);
-  const step = (act, attr, val, lbl) => `<div class="stepper mini"><button class="btn icon" type="button" data-act="${act}" ${attr} data-d="-1" aria-label="Menos: ${esc(lbl)}">−</button><output><b>${h1(val)}</b> h</output><button class="btn icon" type="button" data-act="${act}" ${attr} data-d="1" aria-label="Más: ${esc(lbl)}">+</button></div>`;
-  let h = `<div class="card pad stack" id="dropCard"><div class="row between"><h2 class="h">Drop</h2><b style="font-size:20px;white-space:nowrap">${h1(tot)}${free ? ' h' : ` de ${h1(goal)} h`}</b></div>`;
+  const free = mon < DROP_START, tot = dropWeek(mon), goal = dropGoal();
+  let h = `<div class="card pad stack" id="dropCard"><div class="row between"><h2 class="h">Drop</h2><b style="font-size:20px;white-space:nowrap">${fmt(tot)}${free ? ' h' : ` de ${fmt(goal)} h`}</b></div>`;
   h += free ? '<p class="muted sm">Esta semana no tiene meta: anota las horas que alcances. La meta parte el lunes 4 de enero.</p>' : `<div class="nu-bar"><i style="width:${Math.min(100, Math.round(tot / goal * 100))}%"></i></div>`;
-  h += weekDays(mon).map(d => `<div class="run-row"><span>${esc(shortDay(d))}${dropPlan(d) ? `<small class="muted" style="display:block;font-weight:500">esquema ${dropPlan(d)} h</small>` : ''}</span>${step('drop', `data-date="${d}"`, dropH(d), 'horas del ' + shortDay(d))}</div>`).join('');
-  if (!free) h += `<div class="run-row" style="border-top:1px solid var(--line);padding-top:12px"><span>Meta semanal</span>${step('dropgoal', '', goal, 'meta semanal')}</div>`;
+  h += `<div class="field"><label class="label" for="dropIn">Horas hechas esta semana</label><input class="num" id="dropIn" inputmode="decimal" autocomplete="off" value="${tot ? esc(inp(tot)) : ''}" placeholder="0"></div>`;
+  h += `<div class="drop-add">${[[-1, '−1'], [.5, '+½'], [1, '+1'], [2, '+2'], [5, '+5']].map(([v, t]) => `<button class="btn" type="button" data-act="drop" data-v="${v}" aria-label="${v < 0 ? 'Restar' : 'Sumar'} ${fmt(Math.abs(v))} horas">${t}</button>`).join('')}</div>`;
+  if (!free) h += `<div class="run-row" style="border-top:1px solid var(--line);padding-top:12px"><span>Meta semanal</span><div class="stepper mini"><button class="btn icon" type="button" data-act="dropgoal" data-d="-1" aria-label="Bajar la meta">−</button><output><b>${fmt(goal)}</b> h</output><button class="btn icon" type="button" data-act="dropgoal" data-d="1" aria-label="Subir la meta">+</button></div></div>`;
   const past = []; for (let m = mondayOf(START); m <= mondayOf(todayISO()); m = addDays(m, 7)) if (m !== mon && dropWeek(m)) past.push(m);
-  if (past.length) h += `<div class="field"><span class="label">Otras semanas</span>${past.slice(-8).reverse().map(m => `<div class="row between"><span class="sm">Semana del ${esc(shortDate(m))}</span><b>${h1(dropWeek(m))} h</b></div>`).join('')}</div>`;
+  if (past.length) h += `<div class="field"><span class="label">Otras semanas</span>${past.slice(-8).reverse().map(m => `<div class="row between"><span class="sm">Semana del ${esc(shortDate(m))}</span><b>${fmt(dropWeek(m))} h</b></div>`).join('')}</div>`;
   return h + '</div>';
 }
+function esquemaHTML(){
+  const rows = l => l.map(([a, b]) => `<div class="esq-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  return `<div class="card pad stack" id="esquema"><div class="stack-sm"><h2 class="h">Esquema semanal</h2><p class="muted sm">Una guía general desde el 4 de enero. Si no se cumple, no pasa nada. Con el club, en marzo, se rearma.</p></div>
+    <div><span class="label">Todos los días</span>${rows(ESQ_BASE)}</div>
+    <div><span class="label">Entrenamiento y tarde</span>${ESQ_DIAS.map(([d, g, t]) => `<div class="esq-row"><b>${d}</b><span>${g !== '—' ? `<b>${esc(g)}</b><br>` : ''}<span class="muted">${esc(t)}</span></span></div>`).join('')}</div>
+    <div><span class="label">Bloques de drop · 40 h</span>${rows(ESQ_DROP)}</div></div>`;
+}
 function viewSemana(){
-  const mon = mondayOf(S.date), sun = addDays(mon, 6), t = todayISO(), ph = phaseOf(mon), own = ph === 'sem1' || ph === 'pre';
-  let h = `<div class="weeknav"><button class="btn icon" type="button" data-act="day" data-d="-7" aria-label="Semana anterior"${mon <= START ? ' disabled' : ''}>${ICON.left}</button><div><b>${esc(shortDate(mon))} – ${esc(shortDate(sun))}</b><span class="muted sm">${esc(weekLabel(sun))}</span></div><button class="btn icon" type="button" data-act="day" data-d="7" aria-label="Semana siguiente">${ICON.right}</button></div>`;
-  h += dropCardHTML(mon);
-  h += `<div class="card pad stack-sm"><h2 class="h">Esquema semanal</h2><p class="muted sm">${own ? 'Es una guía. Si un día no se cumple, no pasa nada: sigue con el siguiente.' : 'Con el club cambian los horarios. Aquí ves los entrenamientos de cada día; las horas de drop se ordenan cuando tengas el calendario de prácticas.'}</p>`;
-  h += weekDays(mon).map(d => {
-    const names = dayPlan(d).filter(k => k !== 'desc27').map(k => SESS[k].name).join(' + ') || 'Descanso';
-    const open = S.esqOpen && d in S.esqOpen ? S.esqOpen[d] : d === t;
-    return `<details class="guide esq" data-date="${d}"${open ? ' open' : ''} style="border-top:1px solid var(--line);padding:10px 0"><summary><span class="esq-d"><b>${esc(shortDay(d))}${d === t ? ' · hoy' : ''}</b><span class="muted sm">${esc(names)}${dropPlan(d) ? ` · ${dropPlan(d)} h de drop` : ''}</span></span></summary><div style="margin-top:8px">${esquema(d).map(([a, w, c]) => `<div class="esq-row ${c}"><time>${esc(a)}</time><span>${esc(w)}</span></div>`).join('')}</div></details>`;
-  }).join('');
-  return h + '</div>';
+  const mon = mondayOf(S.date), sun = addDays(mon, 6);
+  return `<div class="weeknav"><button class="btn icon" type="button" data-act="day" data-d="-7" aria-label="Semana anterior"${mon <= START ? ' disabled' : ''}>${ICON.left}</button><div><b>${esc(shortDate(mon))} – ${esc(shortDate(sun))}</b><span class="muted sm">${esc(weekLabel(sun))}</span></div><button class="btn icon" type="button" data-act="day" data-d="7" aria-label="Semana siguiente">${ICON.right}</button></div>` + dropCardHTML(mon) + esquemaHTML();
 }
 function viewTrote(){
   const mon = mondayOf(S.date), sun = addDays(mon, 6);
@@ -1724,7 +1709,7 @@ function viewProgreso(){
   const lifts = Object.keys(EX).filter(k => EX[k].lift);
   if (!lifts.includes(S.lift)) S.lift = lifts[0];
   let h = cumplimientoHTML() + `<div class="card pad stack"><h2 class="h">Fuerza</h2><div class="chips" role="tablist" aria-label="Ejercicio">${lifts.map(k => `<button type="button" role="tab" aria-selected="${S.lift === k}" data-act="lift" data-v="${k}">${esc(EX[k].short || EX[k].name)}</button>`).join('')}</div>${liftChart(S.lift)}</div>`;
-  h += weightHTML() + nutriProgHTML() + sleepHTML() + fotosHTML() + testsHTML() + summaryHTML() + settingsHTML();
+  h += weightHTML() + fatHTML() + nutriProgHTML() + sleepHTML() + fotosHTML() + testsHTML() + summaryHTML() + settingsHTML();
   return h;
 }
 function liftPoints(k){
@@ -1748,6 +1733,16 @@ function liftChart(k){
   return `<div class="kpi"><span class="label">1RM estimado${ex.kind === 'added' ? ' (lastre)' : ''}</span><b class="big">${pre}${fmt(last.y)} kg</b><p class="muted sm">${pts.length > 1 ? `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} kg desde el ${esc(shortDate(first.x))}` : `Primera sesión: ${esc(shortDate(first.x))}`}</p></div>
     ${lineChart({pts, unit:'', label:`1RM estimado de ${ex.name} por sesión`})}
     ${dataTable(['Fecha','Mejor serie','1RM est.'], pts.slice().reverse().map(p => [shortDate(p.x), `${pre}${fmt(p.kg)} kg × ${p.reps}`, `${pre}${fmt(p.y)} kg`]))}`;
+}
+/* % de grasa: aparte del peso, con su propia tendencia */
+function fatHTML(){
+  const all = [...S.body.keys()].map(d => ({date:d, fat:(bodyRec(d) || {}).fat, kg:(bodyRec(d) || {}).kg})).filter(x => validDate(x.date) && x.date >= START && x.fat != null).sort((a, b) => a.date.localeCompare(b.date));
+  let h = '<div class="card pad stack" id="grasaCard"><div class="stack-sm"><h2 class="h">% de grasa</h2><p class="muted">Mídelo siempre con la misma balanza y a la misma hora, al despertar. Las balanzas fallan en varios puntos: mira la tendencia, no un día.</p></div>';
+  if (!all.length) return h + '<div class="empty"><b>Sin mediciones todavía.</b><p>Anota tu % de grasa en Hoy, al lado del peso.</p></div></div>';
+  const last = all[all.length - 1], first = all[0], d = round1(last.fat - first.fat), ys = all.map(x => x.fat), lo = Math.min(...ys), hi = Math.max(...ys), pad = Math.max(.5, (4 - (hi - lo)) / 2);
+  h += `<div class="kpi"><span class="label">Última medición</span><b class="big">${fmt(last.fat)} %</b><p class="muted sm">${esc(dayLabel(last.date))}${all.length > 1 ? ` · ${d === 0 ? 'igual que' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} puntos desde`} el ${esc(shortDate(first.date))}` : ''}${last.kg != null ? ` · masa magra ≈ ${fmt(round1(last.kg * (1 - last.fat / 100)))} kg` : ''}</p></div>`;
+  h += lineChart({pts:all.slice(-60).map(x => ({x:x.date, y:x.fat, tip:`${dayLabel(x.date)} · ${fmt(x.fat)} %`})), yMin:Math.max(0, lo - pad), yMax:hi + pad, unit:'', label:'Porcentaje de grasa por medición'});
+  return h + '</div>';
 }
 function weightHTML(){
   const all = weighIns();
@@ -1907,6 +1902,8 @@ function weekSummary(date){
   { const nd = days.map(d => bodyRec(d)).filter(b => b && (b.p != null || b.c != null || b.g != null));
     if (sun >= PLAN_START) { const tg = macroTarget(sun < PLAN_START ? PLAN_START : sun); L.push(`Comida: ${nd.length ? `promedio de ${nd.length} ${nd.length === 1 ? 'día' : 'días'}: P ${fmt(Math.round(avg(nd.map(b => b.p || 0))))} · C ${fmt(Math.round(avg(nd.map(b => b.c || 0))))} · G ${fmt(Math.round(avg(nd.map(b => b.g || 0))))} g (meta ${tg.p} / ${tg.c} / ${tg.g})` : 'sin registro'}`); } }
   L.push(`Peso: ${wkW.length ? `${fmt(round1(avg(wkW)))} kg de promedio (${wkW.length} ${wkW.length === 1 ? 'pesaje' : 'pesajes'})${prevW.length ? ` · semana anterior ${fmt(round1(avg(prevW)))} kg` : ''}` : 'sin registro'}`);
+  const wkF = weekDays(mon).map(d => (bodyRec(d) || {}).fat).filter(v => v != null); if (wkF.length) L.push(`Grasa: ${fmt(round1(avg(wkF)))} % de promedio`);
+  if (dropWeek(mon)) L.push(`Drop: ${fmt(dropWeek(mon))} h${mon >= DROP_START ? ` de ${fmt(dropGoal())} h` : ''}`);
   const ss = allSessions().filter(s => s.date >= mon && s.date <= sun && sessionHasData(s)).sort((a, b) => a.date.localeCompare(b.date));
   L.push(`Sesiones con registros: ${ss.length}`);
   const sets = [];
@@ -1931,7 +1928,7 @@ function weekSummary(date){
 function viewHistorial(){
   let items = [];
   allSessionEntries().forEach(([id, s]) => { if (sessionHasData(s)) { const ks = Object.keys(s.items || {}); const nEx = ks.filter(k => hasDone(s.items[k], EX[k])).length; const nSets = sum(ks.map(k => (s.items[k].sets || []).filter(x => x.done).length)); items.push({date:s.date, col:'sessions', id, title:(SESS[s.key] && SESS[s.key].name) || s.name || 'Sesión', sub:[`${nEx} ${nEx === 1 ? 'ejercicio' : 'ejercicios'}`, nSets ? `${nSets} ${nSets === 1 ? 'serie' : 'series'}` : null, s.knee != null ? `rodilla ${s.knee}/10` : null, s.done ? 'terminada' : null].filter(Boolean).join(' · '), sk:s.key}); } });
-  S.body.forEach((b, id) => (b.date || id) >= START && items.push({date:b.date || id, col:'body', id, title:'Peso, sueño y comida', sub:[b.kg != null ? `${fmt(b.kg)} kg` : null, (b.p != null || b.c != null || b.g != null) ? `P ${fmt(b.p || 0)} · C ${fmt(b.c || 0)} · G ${fmt(b.g || 0)} g` : null, b.sleep != null ? `sueño ${hmTxt(b.sleep)}` : null, b.bed && b.wake ? `${b.bed}–${b.wake}` : null, b.nap != null ? napTxt(b.nap) : null, b.quality ? `durmió ${QUAL[b.quality].toLowerCase()}` : null].filter(Boolean).join(' · ')}));
+  S.body.forEach((b, id) => (b.date || id) >= START && items.push({date:b.date || id, col:'body', id, title:'Peso, sueño y comida', sub:[b.kg != null ? `${fmt(b.kg)} kg` : null, b.fat != null ? `${fmt(b.fat)} % grasa` : null, (b.p != null || b.c != null || b.g != null) ? `P ${fmt(b.p || 0)} · C ${fmt(b.c || 0)} · G ${fmt(b.g || 0)} g` : null, b.sleep != null ? `sueño ${hmTxt(b.sleep)}` : null, b.bed && b.wake ? `${b.bed}–${b.wake}` : null, b.nap != null ? napTxt(b.nap) : null, b.quality ? `durmió ${QUAL[b.quality].toLowerCase()}` : null].filter(Boolean).join(' · ')}));
   S.cardio.forEach((c, id) => items.push({date:c.date, col:'cardio', id, title:CT[c.type] ? CT[c.type].name : c.type, sub:cardioLine(c).split(' · ').slice(1).join(' · ')}));
   S.tests.forEach((t, id) => { const tt = TT[t.test]; items.push({date:t.date, col:'tests', id, title:`Test: ${tt ? tt.name : t.test}`, sub: tt ? testVal(tt, t.value) : ''}); });
   items = items.filter(x => x.date >= START);
@@ -2074,12 +2071,7 @@ function onClick(e){
   switch (act) {
     case 'goday': changeDate(b.dataset.date); location.hash = '#hoy'; break;
     case 'day': changeDate(addDays(S.date, Number(b.dataset.d))); break;
-    case 'drop': {
-      const d = b.dataset.date; if (!validDate(d)) return;
-      const v = Math.max(0, Math.min(16, dropH(d) + Number(b.dataset.d) * .5)), all = Object.assign({}, S.settings.drop);
-      if (v) all[d] = v; else delete all[d];
-      put('settings', 'main', Object.assign({}, S.settings, {drop:all})); render(); break;
-    }
+    case 'drop': setDrop(mondayOf(S.date), dropWeek(mondayOf(S.date)) + Number(b.dataset.v)); render(); break;
     case 'dropgoal': put('settings', 'main', Object.assign({}, S.settings, {dropGoal:Math.max(5, Math.min(80, dropGoal() + Number(b.dataset.d)))})); render(); break;
     case 'swapday': {
       const x = S.date, y = b.dataset.date;
@@ -2226,6 +2218,12 @@ function openEntry(col, id){
 }
 function onInput(e){
   const t = e.target;
+  if (t.matches('[data-body="fat"]')) {
+    S.bodyEdit = S.date;
+    const raw = t.value.trim(), v = num(raw);
+    if (raw === '') setBody(S.date, {fat:null}, 800); else if (v != null && v >= 3 && v <= 60) setBody(S.date, {fat:round1(v)}, 800);
+    return;
+  }
   if (t.matches('[data-body="kg"]')) {
     S.bodyEdit = S.date;
     const raw = t.value.trim(), v = num(raw);
@@ -2274,6 +2272,13 @@ function onChange(e){
     return;
   }
   if (t.matches('[data-nu]')) { flushBody(); return; }
+  if (t.id === 'dropIn') { const raw = t.value.trim(), v = raw === '' ? 0 : num(raw); if (v == null || v < 0 || v > 120) { toast('Revisa las horas: un número entre 0 y 120.'); return; } setDrop(mondayOf(S.date), v); toast('Horas de drop guardadas'); render(); return; }
+  if (t.id === 'bodyFat') {
+    const raw = t.value.trim(), v = num(raw);
+    if (raw !== '' && (v == null || v < 3 || v > 60)) { toast('Revisa el % de grasa: un número entre 3 y 60, por ejemplo 14,5.'); return; }
+    flushBody(); if (v != null) toast(`Grasa guardada: ${fmt(round1(v))} %`);
+    return;
+  }
   if (t.id === 'clubIn') { if (!validDate(t.value)) { toast('Revisa la fecha.'); return; } put('settings', 'main', Object.assign({}, S.settings, {clubStart:mondayOf(t.value)})); toast(`El club parte el lunes ${shortDate(mondayOf(t.value))}`); render(); return; }
   if (t.id === 'slBed' || t.id === 'slWake') { const pl = sleepPlan(), bed = t.id === 'slBed' ? t.value : pl.bed, wake = t.id === 'slWake' ? t.value : pl.wake; if (toMin(bed) == null || toMin(wake) == null) { toast('Revisa la hora.'); return; } put('settings', 'main', Object.assign({}, S.settings, {sleep:{bed, wake}})); toast(`Horario de sueño: ${bed} → ${wake}`); render(); return; }
   if (t.matches('[data-mac]')) {
@@ -2321,7 +2326,7 @@ window.addEventListener('scroll', hideTip, {passive:true});
 app.addEventListener('click', onClick);
 app.addEventListener('input', onInput);
 app.addEventListener('change', onChange);
-app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; if (e.target.classList && e.target.classList.contains('esq')) (S.esqOpen = S.esqOpen || {})[e.target.dataset.date] = e.target.open; }, true);
+app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; }, true);
 app.addEventListener('click', e => { const lbl = e.target.closest('.datebtn'); if (!lbl) return; const i = lbl.querySelector('input'); try { if (i && i.showPicker) i.showPicker(); } catch (err) {} });
 window.addEventListener('hashchange', () => {
   flushAll(); pruneDrafts();
