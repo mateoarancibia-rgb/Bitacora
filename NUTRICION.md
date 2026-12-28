@@ -45,17 +45,16 @@ La app hace esta cuenta sola en **Progreso → Comida** (necesita 3 pesajes por 
 
 ## Ayuno
 
-Todos los días, **16 horas**: se come entre las **12:00 y las 20:00** (en total, los mismos gramos del día).
+Todos los días, **16 horas**: se come entre las **13:00 y las 21:00** (en total, los mismos gramos del día). Gimnasio de 10:00 a 12:00.
 
 | Hora | Comida | kcal | Proteína |
 |---|---|---|---|
-| 12:00 | Desayuno-almuerzo | 1.000 | 40 g |
-| 15:00 | Segunda comida | 650 | 30 g |
-| 16:30 | Colación antes de entrenar | 350 | 10 g |
-| 19:00 | Recuperación | 400 | 25 g |
-| 20:00 | Cena | 770 | 35 g |
+| 13:00 | Almuerzo | 1.100 | 45 g |
+| 16:00 | Colación en la playa | 600 | 25 g |
+| 18:30 | Once | 650 | 30 g |
+| 20:45 | Cena | 820 | 40 g |
 
-Excepciones: antes de un RM en la mañana, de una tirada larga de 75 min o más y del 21K se come antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
+Excepciones: antes de un RM, de una tirada larga de 75 min o más y del 21K se come 2 a 3 horas antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
 
 ## Sueño
 
