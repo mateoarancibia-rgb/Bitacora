@@ -374,7 +374,7 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 'use strict';
 
 /* ---------------- Plan ---------------- */
-const START = '2026-12-25';           // primer día de la bitácora: lo anterior se borró a pedido
+const START = '2026-12-28';           // primer día de la bitácora: lo anterior se borró a pedido
 const WEEK0 = '2026-12-14';           // lunes de la semana 1 del reto de 17 días (ya terminado)
 const TOTAL_DAYS = 17;
 const dayNum = s => daysBetween(START, s) + 1;
@@ -383,12 +383,12 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v55';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
-const PLAN_START = '2026-12-25';      // día 1: playa
+const APP_V = 'v56';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
 const PLAN_DAYS = 365;               // del 1 de enero al 31 de diciembre de 2027
-const YEAR1 = '2027-01-01', BASE_DAYS = 7;   // del 25 al 31 de diciembre: base inicial
+const YEAR1 = '2027-01-01', BASE_DAYS = 4;   // del 28 al 31 de diciembre: base inicial
 const WEEK1 = '2026-12-28';           // lunes de la semana 1 (tests dentro de sesiones completas)
 const RACE = '2027-04-04';            // 21K de Viña
 const CLUB_DEFAULT = '2027-03-08';    // lunes en que parte el club (se cambia en Ajustes)
@@ -712,7 +712,6 @@ const WEEK_NOTE = {
 };
 /* Carrera: km de la semana, tirada larga y calidad (lunes → plan). Se editan desde la pestaña Trote. */
 const RUN_PLAN = {
-  '2026-12-21':{km:6,  long:0, fixedLong:true, easy:20},
   '2026-12-28':{km:7,  long:4, easy:20},
   '2027-01-04':{km:10, long:5},
   '2027-01-11':{km:12, long:6},
@@ -950,8 +949,8 @@ const Local = {
   clear(){ try { localStorage.removeItem(LS_KEY); } catch (e) {} },
 };
 const DEL = Symbol('delete');
-// Reinicio del 25 dic (a pedido): una sola vez, saca todo lo registrado antes. Queda una copia aparte que se descarga o se borra en Ajustes.
-const PURGE_BEFORE = '2026-12-25', PURGE_KEY = 'bitacora-borrado-antes-2026-12-25', OLD_KEY = 'bitacora-copia-anterior';
+// Reinicio del 28 dic (a pedido): una sola vez, saca todo lo registrado antes. Queda una copia aparte que se descarga o se borra en Ajustes.
+const PURGE_BEFORE = '2026-12-28', PURGE_KEY = 'bitacora-borrado-antes-2026-12-28', OLD_KEY = 'bitacora-copia-anterior';
 const purgeDone = (() => { try { return localStorage.getItem(PURGE_KEY) === '1'; } catch (e) { return true; } })();
 const oldCopy = () => { try { return JSON.parse(localStorage.getItem(OLD_KEY) || 'null'); } catch (e) { return null; } };
 function purgeLocal(){
@@ -1820,7 +1819,7 @@ function settingsHTML(){
     <div class="field"><span class="label">Meta de comida (g por día, promedio de la semana)</span><div class="grid3">${[['p','Proteína'],['c','Carbos'],['g','Grasas']].map(([f, n]) => `<div class="field"><label class="label" for="mac-${f}">${n}</label><input class="num" id="mac-${f}" inputmode="numeric" autocomplete="off" data-mac="${f}" value="${mt[f]}"></div>`).join('')}</div><p class="muted sm">${kc(kcalOf(mt.p, mt.c, mt.g))} kcal al día${mt.custom ? ', ajustadas por ti' : ' según el plan'}. Usa números cerrados.${mt.custom ? '' : ''}</p>${mt.custom ? '<button class="btn sm" type="button" data-act="macroreset">Volver a la meta del plan</button>' : ''}</div>
     <div class="field"><span class="label">Respaldo</span><p class="muted sm">Tus registros viven solo en este teléfono. Exporta un respaldo cada semana y guárdalo en Archivos o mándatelo por correo.${lastBackupText()}</p>
     <div class="row"><button class="btn primary" type="button" data-act="export">Exportar respaldo</button><label class="btn" for="importIn">Importar respaldo</label><input type="file" id="importIn" accept="application/json,.json" hidden></div></div>
-    ${oldCopy() || S.oldFotos ? `<div class="field"><span class="label">Registros anteriores al 25 dic</span><p class="muted sm">Ya no cuentan ni aparecen en la bitácora. Queda una copia en este teléfono por si la quieres guardar.</p><div class="row"><button class="btn sm" type="button" data-act="oldexport">Descargar copia</button><button class="btn sm danger" type="button" data-act="olddel">Borrar copia</button></div></div>` : ''}
+    ${oldCopy() || S.oldFotos ? `<div class="field"><span class="label">Registros anteriores al 28 dic</span><p class="muted sm">Ya no cuentan ni aparecen en la bitácora. Queda una copia en este teléfono por si la quieres guardar.</p><div class="row"><button class="btn sm" type="button" data-act="oldexport">Descargar copia</button><button class="btn sm danger" type="button" data-act="olddel">Borrar copia</button></div></div>` : ''}
     <div class="field"><span class="label">Versión de la app</span><p class="muted sm">${APP_V} · plan 2027. Se actualiza sola al abrirla con internet; tus registros no se tocan.</p><div class="row"><button class="btn sm" type="button" data-act="appupdate">Buscar actualización</button></div></div></div>`;
 }
 function weekSummary(date){
@@ -2344,7 +2343,7 @@ async function exportBackup(old){
   const data = old ? (oldCopy() || {}) : Local.read();
   try { const fotos = {}; for (const k of await Fotos.keys()) if (String(k).startsWith('old:') === !!old) fotos[String(k).replace(/^old:/, '')] = await Fotos.get(k); data.fotos = fotos; } catch (e) {}
   const body = JSON.stringify({app:'bitacora-rugby21k', version:1, exportedAt:new Date().toISOString(), data}, null, 1);
-  const name = old ? 'bitacora-antes-del-25-dic.json' : `bitacora-respaldo-${todayISO()}.json`;
+  const name = old ? 'bitacora-antes-del-28-dic.json' : `bitacora-respaldo-${todayISO()}.json`;
   const done = () => { if (old) { toast('Copia lista'); return; } try { localStorage.setItem(BK_KEY, todayISO()); } catch (e) {} toast('Respaldo listo'); render(); };
   try {
     const file = new File([body], name, {type:'application/json'});
