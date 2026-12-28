@@ -478,6 +478,12 @@ header.top::after{background:linear-gradient(90deg,#4f86ff,#a06bf5 25%,#f46ba4 5
 .hab-row i{height:14px;border-radius:7px;background:var(--sunk)}
 .hab-row i.ok{background:var(--grad)}.hab-row i.half{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .hab-row i.rest{height:4px;align-self:center;background:var(--line)}
+.hab-box{display:grid;gap:12px;padding:14px;border-radius:18px;background:var(--accent-soft)}
+.hab-box>.row>b,.hab-box label b{font-size:17px;color:var(--accent)}.hab-box>.row>span{font-size:14.5px}
+.hab-box .nu-bar{background:var(--surface);height:10px}.hab-box .nu-bar i{background:var(--grad)}
+.hab-box .btn,.hab-box input.num{background:var(--surface);color:var(--accent);font-weight:700}
+.hab-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hab-btns.five{grid-template-columns:repeat(5,minmax(0,1fr))}.hab-btns .btn{padding:0;min-width:0}
+.hab-box .btn[aria-pressed="true"]{background:var(--grad);color:#fff}
 </style>
 </head>
 <body>
@@ -536,7 +542,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v70';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v71';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1745,18 +1751,39 @@ function fastStreak(){
   while (d >= START && fastOk(d)) { n++; d = addDays(d, -1); }
   return n;
 }
+/* Agua (litros), pasos y energía (1 a 5) en settings.hab = {fecha: {w, s, e}} */
+const WATER_GOAL = 3, STEP_GOAL = 8000, ENERGY = ['Muy baja','Baja','Normal','Buena','Muy buena'];
+const habRec = d => (S.settings.hab && S.settings.hab[d]) || {};
+function setHab(d, patch){
+  if (!validDate(d) || d < START || d > todayISO()) return;
+  const all = Object.assign({}, S.settings.hab), r = Object.assign({}, all[d], patch);
+  Object.keys(r).forEach(k => { if (!r[k]) delete r[k]; });
+  if (Object.keys(r).length) all[d] = r; else delete all[d];
+  put('settings', 'main', Object.assign({}, S.settings, {hab:all}));
+}
+function diaHabHTML(){
+  const t = todayISO(), d = S.date > t ? t : S.date; if (d < START) return '';
+  const r = habRec(d), w = r.w || 0, p = r.s || 0;
+  return `<div class="card pad stack" id="diaHab"><div class="row between"><h2 class="h">${d === t ? 'Hoy' : esc(shortDay(d))}</h2><div class="row"><button class="btn icon" type="button" data-act="habday" data-v="${addDays(d, -1)}" aria-label="Día anterior"${d <= START ? ' disabled' : ''}>${ICON.left}</button><button class="btn icon" type="button" data-act="habday" data-v="${addDays(d, 1)}" aria-label="Día siguiente"${d >= t ? ' disabled' : ''}>${ICON.right}</button></div></div>
+    <div class="hab-box" data-k="blue"><div class="row between"><b>Agua</b><span><b>${fmt(w)}</b> de ${fmt(WATER_GOAL)} L</span></div><div class="nu-bar"><i style="width:${Math.min(100, Math.round(w / WATER_GOAL * 100))}%"></i></div><div class="hab-btns">${[[-.25, '−250'], [.25, '+250'], [.5, '+500'], [1, '+1 L']].map(([v, l]) => `<button class="btn" type="button" data-act="water" data-date="${d}" data-v="${v}" aria-label="${v < 0 ? 'Restar' : 'Sumar'} ${Math.abs(v) * 1000} mililitros">${l}</button>`).join('')}</div></div>
+    <div class="hab-box" data-k="pink"><div class="row between"><label for="habSteps"><b>Pasos</b></label><span>meta ${kc(STEP_GOAL)}</span></div><input class="num" id="habSteps" data-date="${d}" inputmode="numeric" autocomplete="off" value="${p || ''}" placeholder="0"><div class="nu-bar"><i style="width:${Math.min(100, Math.round(p / STEP_GOAL * 100))}%"></i></div></div>
+    <div class="hab-box" data-k="violet"><div class="row between"><b>Energía</b><span>${r.e ? ENERGY[r.e - 1] : '1 baja · 5 alta'}</span></div><div class="hab-btns five">${[1, 2, 3, 4, 5].map(v => `<button class="btn" type="button" data-act="energy" data-date="${d}" data-v="${v}" aria-pressed="${r.e === v}" aria-label="Energía ${v}: ${ENERGY[v - 1]}">${v}</button>`).join('')}</div></div></div>`;
+}
 function habitosHTML(mon){
   const t = todayISO(), days = weekDays(mon), n = days.filter(fastOk).length, st = fastStreak();
   const HAB = [
     ['Entreno', d => { const r = dayStatus(d); return r.st === 'ok' ? 'ok' : r.st === 'rest' ? 'rest' : r.n ? 'half' : ''; }],
     ['Comida', d => { const b = bodyRec(d); return !hasFood(b) ? '' : kcalTone(kcalDay(b), macroDay(d).kcal) === 'ok' ? 'ok' : 'half'; }],
-    ['Sueño', d => { const v = (bodyRec(d) || {}).sleep; return v == null ? '' : v >= SLEEP_GOAL ? 'ok' : 'half'; }]];
+    ['Sueño', d => { const v = (bodyRec(d) || {}).sleep; return v == null ? '' : v >= SLEEP_GOAL ? 'ok' : 'half'; }],
+    ['Agua', d => { const v = habRec(d).w; return !v ? '' : v >= WATER_GOAL ? 'ok' : 'half'; }],
+    ['Pasos', d => { const v = habRec(d).s; return !v ? '' : v >= STEP_GOAL ? 'ok' : 'half'; }],
+    ['Energía', d => { const v = habRec(d).e; return !v ? '' : v >= 4 ? 'ok' : 'half'; }]];
   const W = {ok:'cumplido', half:'a medias', rest:'descanso', '':'sin datos'};
   let h = `<div class="card pad stack" id="habitos"><div class="row between"><h2 class="h">Ayuno de 16 h</h2><b class="hab-n">${n}<small> de 7</small></b></div>`;
   h += `<p class="muted sm">${n === 7 ? '¡Semana completa!' : st > 1 ? `Racha de ${st} días seguidos.` : 'Toca el día en que cumpliste, comiendo entre 13:00 y 21:00.'}</p>`;
   h += `<div class="hab-days">${days.map((d, i) => `<button type="button" class="hab-d${d === t ? ' now' : ''}" data-act="fast" data-date="${d}" aria-pressed="${fastOk(d)}"${d > t || d < START ? ' disabled' : ''} aria-label="Ayuno del ${esc(dayLabel(d))}"><small>${'LMMJVSD'[i]}</small><span>${fastOk(d) ? ICON.check : parse(d).getDate()}</span></button>`).join('')}</div>`;
-  h += `<div class="hab-grid">${HAB.map(([name, f], i) => `<div class="hab-row" data-k="${['blue','orange','teal'][i]}"><span>${name}</span><div>${days.map(d => { const v = d > t || d < START ? '' : f(d); return `<i class="${v}" role="img" aria-label="${name}, ${esc(shortDay(d))}: ${W[v]}"></i>`; }).join('')}</div></div>`).join('')}</div>`;
-  return h + '<p class="muted sm">Entreno, comida y sueño se llenan solos con lo que anotas en Hoy. Lleno: cumplido. Con borde: a medias. Raya: descanso.</p></div>';
+  h += `<div class="hab-grid">${HAB.map(([name, f], i) => `<div class="hab-row" data-k="${['green','orange','teal','blue','pink','violet'][i]}"><span>${name}</span><div>${days.map(d => { const v = d > t || d < START ? '' : f(d); return `<i class="${v}" role="img" aria-label="${name}, ${esc(shortDay(d))}: ${W[v]}"></i>`; }).join('')}</div></div>`).join('')}</div>`;
+  return h + '<p class="muted sm">Se llenan solos con lo que anotas. Lleno: cumplido (en energía, 4 o 5). Con borde: a medias. Raya: descanso.</p></div>';
 }
 function dropCardHTML(mon){
   const free = mon < DROP_START, tot = dropWeek(mon), goal = dropGoal();
@@ -1787,7 +1814,7 @@ function kolor(sk){
 }
 function viewSemana(){
   const mon = mondayOf(S.date), sun = addDays(mon, 6);
-  return `<div class="weeknav"><button class="btn icon" type="button" data-act="day" data-d="-7" aria-label="Semana anterior"${mon <= START ? ' disabled' : ''}>${ICON.left}</button><div><b>${esc(shortDate(mon))} – ${esc(shortDate(sun))}</b><span class="muted sm">${esc(weekLabel(sun))}</span></div><button class="btn icon" type="button" data-act="day" data-d="7" aria-label="Semana siguiente">${ICON.right}</button></div>` + habitosHTML(mon) + dropCardHTML(mon) + esquemaHTML();
+  return `<div class="weeknav"><button class="btn icon" type="button" data-act="day" data-d="-7" aria-label="Semana anterior"${mon <= START ? ' disabled' : ''}>${ICON.left}</button><div><b>${esc(shortDate(mon))} – ${esc(shortDate(sun))}</b><span class="muted sm">${esc(weekLabel(sun))}</span></div><button class="btn icon" type="button" data-act="day" data-d="7" aria-label="Semana siguiente">${ICON.right}</button></div>` + diaHabHTML() + habitosHTML(mon) + dropCardHTML(mon) + esquemaHTML();
 }
 function viewTrote(){
   const mon = mondayOf(S.date), sun = addDays(mon, 6);
@@ -2080,6 +2107,10 @@ function weekSummary(date){
   L.push(`Peso: ${wkW.length ? `${fmt(round1(avg(wkW)))} kg de promedio (${wkW.length} ${wkW.length === 1 ? 'pesaje' : 'pesajes'})${prevW.length ? ` · semana anterior ${fmt(round1(avg(prevW)))} kg` : ''}` : 'sin registro'}`);
   const wkF = weekDays(mon).map(d => (bodyRec(d) || {}).fat).filter(v => v != null); if (wkF.length) L.push(`Grasa: ${fmt(round1(avg(wkF)))} % de promedio`);
   { const nf = weekDays(mon).filter(fastOk); if (nf.length) L.push(`Ayuno de 16 h: ${nf.length} de 7 días (${nf.map(shortDay).join(', ')})`); }
+  { const hs = weekDays(mon).map(habRec), m = k => hs.map(x => x[k]).filter(Boolean), w = m('w'), st = m('s'), en = m('e');
+    if (w.length) L.push(`Agua: ${fmt(round1(avg(w)))} L de promedio (${w.length} ${w.length === 1 ? 'día' : 'días'})`);
+    if (st.length) L.push(`Pasos: ${kc(avg(st))} de promedio (${st.length} ${st.length === 1 ? 'día' : 'días'})`);
+    if (en.length) L.push(`Energía: ${fmt(round1(avg(en)))} de 5 (${en.length} ${en.length === 1 ? 'día' : 'días'})`); }
   if (dropWeek(mon)) L.push(`Drop: ${fmt(dropWeek(mon))} h${mon >= DROP_START ? ` de ${fmt(dropGoal())} h` : ''}`);
   const ss = allSessions().filter(s => s.date >= mon && s.date <= sun && sessionHasData(s)).sort((a, b) => a.date.localeCompare(b.date));
   L.push(`Sesiones con registros: ${ss.length}`);
@@ -2254,6 +2285,9 @@ function onClick(e){
     case 'goday': changeDate(b.dataset.date); location.hash = '#hoy'; break;
     case 'day': changeDate(addDays(S.date, Number(b.dataset.d))); break;
     case 'drop': setDrop(mondayOf(S.date), dropWeek(mondayOf(S.date)) + Number(b.dataset.v)); render(); break;
+    case 'habday': changeDate(b.dataset.v); break;
+    case 'water': { const d = b.dataset.date; setHab(d, {w:Math.max(0, Math.min(10, Math.round(((habRec(d).w || 0) + Number(b.dataset.v)) * 100) / 100))}); render(); break; }
+    case 'energy': { const d = b.dataset.date, v = Number(b.dataset.v); setHab(d, {e:habRec(d).e === v ? null : v}); render(); break; }
     case 'fast': {
       const d = b.dataset.date; if (!validDate(d) || d > todayISO() || d < START) return;
       const all = Object.assign({}, S.settings.fast); if (all[d]) delete all[d]; else all[d] = true;
@@ -2469,6 +2503,11 @@ function onChange(e){
     const raw = t.value.trim().replace(/[.\s]/g, ''), v = num(raw);
     if (raw !== '' && (v == null || v < 0 || v > 12000)) { toast('Revisa las calorías: un número, por ejemplo 2850.'); return; }
     setBody(S.date, {kcal:raw === '' ? null : Math.round(v)}, 0); toast(raw === '' ? 'Calorías borradas' : `Calorías de hoy: ${kc(v)}`); refreshNutri(); return;
+  }
+  if (t.id === 'habSteps') {
+    const raw = t.value.trim().replace(/[.\s]/g, ''), v = raw === '' ? 0 : num(raw);
+    if (v == null || v < 0 || v > 100000) { toast('Revisa los pasos: un número, por ejemplo 8500.'); return; }
+    setHab(t.dataset.date, {s:Math.round(v)}); if (v) toast(`Pasos guardados: ${kc(v)}`); render(); return;
   }
   if (t.id === 'dropIn') { const raw = t.value.trim(), v = raw === '' ? 0 : num(raw); if (v == null || v < 0 || v > 120) { toast('Revisa las horas: un número entre 0 y 120.'); return; } setDrop(mondayOf(S.date), v); toast('Horas de drop guardadas'); render(); return; }
   if (t.id === 'bodyFat') {
