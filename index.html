@@ -521,7 +521,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v68';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v69';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -916,7 +916,10 @@ function runPresc(ex, date){
   return '';
 }
 /* Cargas: los porcentajes salen del 1RM de referencia (medido en la semana 1 o estimado) */
-const RM_COMENT = {bp:'28 dic: 85 kg real · 90 kg con impulso. Pausas de 2 min.'};   // comentarios del plan
+const RM_COMENT = {bp:'28 dic: 85 kg real · 90 kg con impulso. Pausas de 2 min.'};   // punto de partida; lo que escribes queda en settings.rmNote
+const rmNote = l => { const n = S.settings.rmNote && S.settings.rmNote[l]; return n != null ? n : RM_COMENT[l] || ''; };
+const rmNoteHTML = (l, where) => `<div class="field"><label class="label" for="rmn-${where}-${l}">Comentario del RM</label><textarea id="rmn-${where}-${l}" data-rmnote="${l}" rows="2" maxlength="400" placeholder="Real, con impulso, pausas, ayunas, rodilla…">${esc(rmNote(l))}</textarea></div>`;
+function setRmNote(l, txt){ txt = txt.trim(); if (!RM_NAME[l] || txt === rmNote(l)) return false; put('settings', 'main', Object.assign({}, S.settings, {rmNote:Object.assign({}, S.settings.rmNote, {[l]:txt})})); return true; }
 const RM_EST = {sq:120, bp:85, dl:135, dom:30, fon:35};
 const RMK = {box:'sq', banca:'bp', dl:'dl'};
 const RM_TEST = {sq:'rmsq', bp:'rmbp', dl:'rmdl', dom:'rmdom', fon:'rmfon'};
@@ -1533,7 +1536,7 @@ function rmBtnHTML(k, it, ex){
   if (ex.ramp) {
     const best = best1rm(it), added = ex.kind === 'added', pre = added ? '+' : '';
     const measured = S.settings.rm && S.settings.rm[ex.rm];
-    return `<div class="stack-sm"><p class="hint">1RM que usa el plan hoy: <b>${pre}${fmt(rmBase(ex.rm))} kg</b> (${measured ? 'medido' : 'estimado'}).</p><button class="btn${best != null ? ' primary' : ''} block" type="button" data-act="save1rm"${best == null ? ' disabled' : ''}>${best != null ? `Guardar ${pre}${fmt(best)} kg como mi 1RM` : 'Marca un intento de 1 repetición para guardar tu 1RM'}</button></div>`;
+    return `<div class="stack-sm"><p class="hint">1RM que usa el plan hoy: <b>${pre}${fmt(rmBase(ex.rm))} kg</b> (${measured ? 'medido' : 'estimado'}).</p><button class="btn${best != null ? ' primary' : ''} block" type="button" data-act="save1rm"${best == null ? ' disabled' : ''}>${best != null ? `Guardar ${pre}${fmt(best)} kg como mi 1RM` : 'Marca un intento de 1 repetición para guardar tu 1RM'}</button>${rmNoteHTML(ex.rm, 'hoy')}</div>`;
   }
   if (ex.mini) {
     const e = miniE1rm(it.sets[it.sets.length - 1]);
@@ -1990,7 +1993,7 @@ function testsHTML(){
 function rmEditorHTML(){
   const rows = Object.keys(RM_EST).map(l => {
     const r = S.settings.rm && S.settings.rm[l], added = l === 'dom' || l === 'fon';
-    return `<div class="run-row"><label for="rm-${l}">${esc(RM_NAME[l])}${added ? ' (lastre)' : ''}</label><div class="row"><input class="num" id="rm-${l}" inputmode="decimal" autocomplete="off" data-rm="${l}" value="${esc(inp(rmBase(l)))}" style="max-width:96px"><span class="muted sm">${r ? 'medido' : 'estimado'}</span></div></div>${RM_COMENT[l] ? `<p class="muted sm">${esc(RM_COMENT[l])}</p>` : ''}`;
+    return `<div class="run-row"><label for="rm-${l}">${esc(RM_NAME[l])}${added ? ' (lastre)' : ''}</label><div class="row"><input class="num" id="rm-${l}" inputmode="decimal" autocomplete="off" data-rm="${l}" value="${esc(inp(rmBase(l)))}" style="max-width:96px"><span class="muted sm">${r ? 'medido' : 'estimado'}</span></div></div>${rmNoteHTML(l, 'prog')}`;
   }).join('');
   return `<details class="dt"><summary>Marcas que usa el plan</summary><div class="stack" style="margin-top:12px"><p class="muted sm">Las cargas de sentadilla, banca y peso muerto se calculan como porcentaje de estas marcas. Si todavía no mides una, el plan usa un estimado. Cámbialas cuando quieras.</p>${rows}${S.settings.rm && Object.keys(S.settings.rm).length ? '<button class="btn sm" type="button" data-act="rmreset">Volver a los estimados</button>' : ''}</div></details>`;
 }
@@ -2051,7 +2054,7 @@ function weekSummary(date){
   if (ts.length) L.push('', 'Tests:', ...ts.map(t => { const tt = TT[t.test]; return `- ${tt ? tt.name : t.test} (${shortDay(t.date)}): ${tt ? testVal(tt, t.value) : t.value}`; }));
   const rs = Object.keys(RM_NAME).map(k => [k, (S.settings.rm || {})[k]]).filter(([, r]) => r && r.kg != null);
   if (rs.length) L.push('', 'RM guardados: ' + rs.map(([k, r]) => `${RM_NAME[k]} ${k === 'dom' || k === 'fon' ? '+' : ''}${fmt(r.kg)} kg`).join(' · '));
-  if (mon === WEEK1) L.push(`Comentario banca: ${RM_COMENT.bp}`);
+  const rn = Object.keys(RM_NAME).filter(rmNote); if (rn.length) L.push('Comentarios de los RM:', ...rn.map(k => `- ${RM_NAME[k]}: ${rmNote(k).replace(/\s*\n\s*/g, ' · ')}`));
   const sym = ss.map(s => symmetry(s.items && s.items.rod_ext)).filter(v => v != null);
   if (sym.length) L.push(`Simetría extensión (operada/sana): ${sym.map(v => Math.round(v) + '%').join(' · ')}`);
   const kd = ss.filter(s => s.knee != null).map(s => `${(SESS[s.key] && SESS[s.key].name) || s.name} ${s.knee}/10`);
@@ -2441,6 +2444,7 @@ function onChange(e){
     if (![p, c, gg].every(v => v != null && v >= 20 && v <= 1500)) { toast('Revisa los gramos: números entre 20 y 1500.'); return; }
     put('settings', 'main', Object.assign({}, S.settings, {macros:{p:Math.round(p), c:Math.round(c), g:Math.round(gg)}})); toast('Meta de comida guardada'); render(); return;
   }
+  if (t.matches('[data-rmnote]')) { if (setRmNote(t.dataset.rmnote, t.value)) toast('Comentario guardado'); return; }
   if (t.matches('[data-rm]')) {
     const l = t.dataset.rm, v = num(t.value);
     if (v == null || v <= 0 || v > 400) { toast('Revisa la marca: escríbela en kg.'); return; }
@@ -2516,11 +2520,11 @@ function checkUpdate(manual){
   }).catch(() => { if (manual) toast('Sin conexión: inténtalo con internet.'); });
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); flushAll(); return; }
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); const a = document.activeElement; if (a && a.dataset && a.dataset.rmnote) setRmNote(a.dataset.rmnote, a.value); flushAll(); return; }
   rollDay(); if (Date.now() - lastCheck > 6e4) checkUpdate();
 });
 window.addEventListener('pageshow', e => { if (e.persisted) { rollDay(); checkUpdate(); } });
-window.addEventListener('pagehide', flushAll);
+window.addEventListener('pagehide', () => { const a = document.activeElement; if (a && a.dataset && a.dataset.rmnote) setRmNote(a.dataset.rmnote, a.value); flushAll(); });
 
 /* ---------------- Conexión ---------------- */
 function goLocal(){
