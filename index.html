@@ -521,7 +521,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v66';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v67';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -916,7 +916,7 @@ function runPresc(ex, date){
   return '';
 }
 /* Cargas: los porcentajes salen del 1RM de referencia (medido en la semana 1 o estimado) */
-const RM_EST = {sq:120, bp:90, dl:135, dom:30, fon:35};
+const RM_EST = {sq:120, bp:85, dl:135, dom:30, fon:35};
 const RMK = {box:'sq', banca:'bp', dl:'dl'};
 const RM_TEST = {sq:'rmsq', bp:'rmbp', dl:'rmdl', dom:'rmdom', fon:'rmfon'};
 const RM_NAME = {sq:'Sentadilla', bp:'Banca', dl:'Peso muerto', dom:'Dominada con lastre', fon:'Fondos con lastre'};
