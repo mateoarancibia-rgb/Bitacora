@@ -383,7 +383,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v56';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v57';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -546,12 +546,12 @@ Object.assign(SESS, {
   pl26:{name:'Playa: trote y circuito',time:'~45 min',pre:'Igual que ayer, con las flexiones con los pies elevados. Sin saltos ni sprints.',items:['plTrote2','plFlexPies','plPica','plPlLat','plDead','plCurl','plDomBarra']},
   pl27:{name:'Vuelta a casa',time:'~40 min',pre:'Hoy no se trota: caminata, movilidad y cama temprano para llegar fresco al lunes.',items:['plCamina','movHip','plCama']},
   /* Semana 1 (28 dic–3 ene): tests dentro de sesiones completas */
-  w1campo:{name:'Tests de campo',slot:'AM',time:'~40 min',pre:'Con las piernas frescas y la rodilla en verde. Si duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2. Anota cada resultado con el botón de su tarjeta.',items:['calVel','tSaltoV','tSprint10','tSprint30','tAgil','tSim']},
+  w1campo:{name:'Tests de campo',slot:'08:30',time:'~40 min',pre:'Con las piernas frescas y la rodilla en verde. Si duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2. Anota cada resultado con el botón de su tarjeta.',items:['calVel','tSaltoV','tSprint10','tSprint30','tAgil','tSim']},
   w1torsoA:{name:'Torso A: 1RM de banca y dominada',time:'~60 min',pre:'Un solo intento pesado por ejercicio, dentro de una sesión completa. El resto, como en el bloque A y con una serie menos.',
     items:['calHom','rmBp','rmDom','remo','vuelos','curlM','rueda'],
     over:{remo:{sets:2},vuelos:{sets:2},curlM:{sets:2},rueda:{sets:2}},
     pairs:[{a:'remo',b:'vuelos',note:'Alterna una serie de remo con una de vuelos, y descansa.'},{a:'curlM',b:'rueda',note:'Alterna una serie de curl con una de rueda, y descansa.'}]},
-  w1piernaA:{name:'Pierna A: 1RM de sentadilla',slot:'PM',time:'~75 min',pre:'Bloque de rodilla en vez del calentamiento general; después, rampa y hasta 3 intentos. Luego 2×5 al 70 % de tu 1RM y el resto con una serie menos. Gemelos y Copenhagen, como cada martes.',
+  w1piernaA:{name:'Pierna A: 1RM de sentadilla',slot:'10:30',time:'~75 min',pre:'Bloque de rodilla en vez del calentamiento general; después, rampa y hasta 3 intentos. Luego 2×5 al 70 % de tu 1RM y el resto con una serie menos. Gemelos y Copenhagen, como cada martes.',
     items:['kneeBlock','rmSq','box','bulg','nordic','colgado','rod_gem3','cph2'],
     over:{box:{sets:2,reps:5,repsLabel:null,pct:.70},bulg:{sets:2},nordic:{sets:2},colgado:{sets:2}}},
   w1suave:{name:'Trote suave',slot:'PM',time:'~20 min',pre:'Muy suave, para soltar las piernas después del peso muerto. Si la rodilla está cargada, camina.',items:['suave']},
@@ -564,8 +564,8 @@ Object.assign(SESS, {
     over:{militar:{sets:3,reps:5,s27:45},supinas:{sets:2,reps:7,repsLabel:'6–8',s27:15},bancaP:{sets:2},remoM:{sets:2},curlB:{sets:2},pallof:{sets:2}},
     pairs:[{a:'militar',b:'supinas',note:'Alterna una serie de militar con una de supinas, y descansa.'},{a:'bancaP',b:'remoM',note:'Alterna una serie de banca con pausa con una de remo, y descansa.'}]},
   /* Semana tipo de pretemporada */
-  vel27:{name:'Velocidad, saltos y trote suave',slot:'AM',time:'~50 min',pre:'Al aire libre y sin implementos, en pasto o cancha plana, a 72 horas de la tirada larga. Termina con el trote suave de la semana. Frenados y saltos solo con la rodilla en verde.',items:['calVel','acel6','saltoAdel','frenado','suave']},
-  piernaA27:{name:'Pierna A',slot:'PM',time:'~80 min',pre:'Sentadilla pesada, y gemelos con Copenhagen al final. Bloque de rodilla en vez del calentamiento general; pausas de 2–3 min en los básicos y de 90 s en el resto.',
+  vel27:{name:'Velocidad, saltos y trote suave',slot:'PM',time:'~50 min',pre:'Al aire libre y sin implementos, en pasto o cancha plana, unas 7 horas después de la sentadilla. Termina con el trote suave de la semana. Si las piernas o la rodilla están cargadas, sáltate saltos y frenados y haz solo el trote.',items:['calVel','acel6','saltoAdel','frenado','suave']},
+  piernaA27:{name:'Pierna A',slot:'AM',time:'~80 min',pre:'Sentadilla pesada, y gemelos con Copenhagen al final. Bloque de rodilla en vez del calentamiento general; pausas de 2–3 min en los básicos y de 90 s en el resto.',
     items:['kneeBlock','pc','box','bulg','nordic','colgado','rod_gem3','cph2'],
     pairs:[{a:'rod_gem3',b:'cph2',note:'Gemelos de pie y Copenhagen, alternados.'}],
     over:{bulg:{note:'Carga total de las dos mancuernas. Hasta el paralelo y no más; si molesta, sentadilla a caja 3×8.'}}},
@@ -581,7 +581,7 @@ Object.assign(SESS, {
     items:['calHom','domBW','fonBW','hs5','curlInc','triOver','curlPred','rueda8','stepup','movHip'],
     pairs:[{a:'domBW',b:'fonBW',note:'Alterna una serie de dominadas con una de fondos, y descansa.'},{a:'curlInc',b:'triOver',note:'Alterna una serie de curl inclinado con una de tríceps, y descansa.'},{a:'curlPred',b:'rueda8',note:'Alterna una serie de curl predicador con una de rueda, y descansa.'}]},
   calidad27:{name:'Calidad de carrera',slot:'AM',time:'~40 min',pre:'10 min de trote suave antes y 5 min después. Al aire libre, en pasto o tierra.',items:d => [qKey(d)]},
-  piernaB27:{name:'Pierna B',slot:'PM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite.',
+  piernaB27:{name:'Pierna B',slot:'AM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite.',
     items:['kneeBlock','snatch','pp','dl','rdl','hip','granjero'],
     over:{pp:{sets:3},rdl:{sets:3,reps:6,s27:100}}},
   torsoB27:{name:'Torso B',time:'~60 min',pre:'Series mezcladas, como en el Torso A. La última serie de fondos y de curl puede ir al fallo.',
@@ -627,6 +627,7 @@ function restAfter(sk, k, ex){
   if (p && p.sup) return p.a === k ? 0 : (p.rest || ex.rest || 60);
   return ex.rest || 90;
 }
+SESS.calidadPM = Object.assign({}, SESS.calidad27, {slot:'PM', pre:'Unas 7 horas después del peso muerto. 10 min de trote suave antes y 5 min después, en pasto o tierra. Si la rodilla duele 3 o más sobre 10, trote suave o caminata.'});   // pretemporada: después del gimnasio
 const DAY_PLAN_OLD = {0:['fondo'],1:['torsoA'],2:['velocidad','piernaA'],3:['aerobico'],4:['intermitente','bisagra'],5:['torsoB'],6:['libre']};
 const PLAN_CHANGE = '2026-11-05'; // desde aquí: una sesión por día
 const DAY_PLAN_NEW = {0:['fondo'],1:['piernaA'],2:['torsoA'],3:['carrera'],4:['torsoB'],5:['bisagra'],6:['libre']};
@@ -634,7 +635,7 @@ const DAY_OVERRIDE = {'2026-12-23':['bisagra']};   // último día del reto ante
 /* ---------------- Plan 2027: calendario y reglas ---------------- */
 const PLAYA_DAYS = {'2026-12-25':['pl25'], '2026-12-26':['pl26'], '2026-12-27':['pl27']};
 const WEEK1_DAYS = {'2026-12-28':['w1torsoA'], '2026-12-29':['w1campo','w1piernaA'], '2026-12-30':['w1torsoB'], '2026-12-31':['w1piernaB','w1suave'], '2027-01-01':['w1ano'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
-const PRE_DAYS = {0:['desc27'], 1:['torsoA27'], 2:['vel27','piernaA27'], 3:['calis27'], 4:['calidad27','piernaB27'], 5:['torsoB27'], 6:['tirada27']};
+const PRE_DAYS = {0:['desc27'], 1:['torsoA27'], 2:['piernaA27','vel27'], 3:['calis27'], 4:['piernaB27','calidadPM'], 5:['torsoB27'], 6:['tirada27']};
 const SEM14_DAYS = {0:['dia21k'], 1:['s14Sq','cancha27'], 2:['cancha27'], 3:['s14Cal','clubCorto'], 4:['cancha27'], 5:['s14Act'], 6:['s14Sab']};
 function clubStart(){ const c = S.settings && S.settings.clubStart; return validDate(c) ? mondayOf(c) : CLUB_DEFAULT; }
 function phaseOf(date){
@@ -689,7 +690,7 @@ const DAY_NOTE = {
   '2026-12-25':'Playa: sin gimnasio, trote suave en arena firme y circuito de peso corporal.',
   '2026-12-27':'Vuelta a casa: hoy no se trota. Cama a las 00:00 para llegar fresco al lunes.',
   '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Hoy, 1RM de banca y de dominada con lastre.',
-  '2026-12-29':'Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints. Entre los tests de campo y las pesas, 6 horas o más. 1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
+  '2026-12-29':'Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints. Descansa una hora entre los tests de campo y las pesas. 1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
   '2026-12-31':'1RM de peso muerto: bloque de rodilla, rampa y hasta 3 intentos. Si la rodilla pasa de 3/10, corta.',
   '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va un trote y un circuito corto sin pesas.',
   '2027-02-20':'5K de control: reemplaza la tirada larga. Con ese tiempo fijo el ritmo del 21K; anótalo en Progreso → Tests.',
