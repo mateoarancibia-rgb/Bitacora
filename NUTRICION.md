@@ -8,7 +8,7 @@ El objetivo es el mismo todos los días. Para evaluar se mira el promedio de 7 d
 
 | | Meta diaria |
 |---|---|
-| Proteína | **140 g** |
+| Proteína | **150 g** |
 | Carbohidratos | **410 g** |
 | Grasas | **90 g** |
 | Calorías | ≈ **3.000 kcal** |
@@ -40,9 +40,9 @@ Todos los días, **16 horas**: se come entre las **13:00 y las 21:00** (en total
 | Hora | Comida | kcal | Proteína |
 |---|---|---|---|
 | 13:00 | Almuerzo | 1.050 | 45 g |
-| 16:00 | Colación en la playa | 550 | 25 g |
+| 16:00 | Colación en la playa | 550 | 30 g |
 | 18:30 | Once | 600 | 30 g |
-| 20:45 | Cena | 800 | 40 g |
+| 20:45 | Cena | 800 | 45 g |
 
 También la semana de los RM (28 al 31 de diciembre); si hay mareo o falta de fuerza, se corta el ayuno y se come. Excepciones: antes de una tirada larga de 75 min o más y del 21K se come 2 a 3 horas antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
 

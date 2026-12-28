@@ -521,7 +521,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v65';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v66';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -964,15 +964,15 @@ const SLEEP_PLAN = {bed:'00:00', wake:'07:00'};
 const sleepPlan = () => Object.assign({}, SLEEP_PLAN, S.settings.sleep || {});
 
 
-const MACROS = {pre:{p:140, c:410, g:90}, club:{p:140, c:410, g:90}};   // 3.000 kcal por ahora, a pedido
+const MACROS = {pre:{p:150, c:410, g:90, kcal:3000}, club:{p:150, c:410, g:90, kcal:3000}};   // 3.000 kcal por ahora, a pedido
 const isClubTime = date => date >= clubStart();
 function macroTarget(date){
   const m = S.settings.macros;
   if (m && m.p > 0 && m.c > 0 && m.g > 0) return {p:+m.p, c:+m.c, g:+m.g, custom:true};
   return Object.assign({}, isClubTime(date) ? MACROS.club : MACROS.pre);
 }
-/* El mismo objetivo todos los días, redondeado a 50 kcal (140 · 410 · 90 g = 3.000) */
-const kcalGoal = t => Math.round((4 * t.p + 4 * t.c + 9 * t.g) / 50) * 50;
+/* El mismo objetivo todos los días, 3.000 kcal; con metas propias en Ajustes se calcula de los gramos, redondeado a 50 */
+const kcalGoal = t => t.kcal || Math.round((4 * t.p + 4 * t.c + 9 * t.g) / 50) * 50;
 function macroDay(date){ const t = macroTarget(date); return {p:t.p, c:t.c, g:t.g, kcal:kcalGoal(t), type:dayType(date)}; }
 const hasFood = b => !!b && (b.kcal != null || b.p != null || b.c != null || b.g != null);
 const kcalDay = b => !hasFood(b) ? 0 : b.kcal != null ? b.kcal : kcalOf(b.p, b.c, b.g);   // manda lo que anotas; si no, sale de los gramos
