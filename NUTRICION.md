@@ -45,7 +45,17 @@ La app hace esta cuenta sola en **Progreso → Comida** (necesita 3 pesajes por 
 
 ## Ayuno
 
-Solo los fines de semana y en trotes suaves. Los días de fuerza y de calidad se come antes de entrenar.
+Todos los días, **16 horas**: se come entre las **12:00 y las 20:00** (en total, los mismos gramos del día).
+
+| Hora | Comida | kcal | Proteína |
+|---|---|---|---|
+| 12:00 | Desayuno-almuerzo | 1.000 | 40 g |
+| 15:00 | Segunda comida | 650 | 30 g |
+| 16:30 | Colación antes de entrenar | 350 | 10 g |
+| 19:00 | Recuperación | 400 | 25 g |
+| 20:00 | Cena | 770 | 35 g |
+
+Excepciones: antes de un RM en la mañana, de una tirada larga de 75 min o más y del 21K se come antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
 
 ## Sueño
 
