@@ -521,7 +521,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v67';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v68';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -827,7 +827,7 @@ function weekLabel(date){
 const DAY_NOTE = {
   '2026-12-25':'Playa: sin gimnasio, trote suave en arena firme y circuito de peso corporal.',
   '2026-12-27':'Vuelta a casa: hoy no se trota. Cama a las 00:00 para llegar fresco al lunes.',
-  '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Hoy, 1RM de banca y de dominada con lastre.',
+  '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Hoy, 1RM de banca y de dominada con lastre. Banca: 85 kg real y 90 kg con impulso, con pausas de 2 min. El plan usa 85.',
   '2026-12-29':'Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints. Descansa una hora entre los tests de campo y las pesas. 1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
   '2026-12-31':'1RM de peso muerto: bloque de rodilla, rampa y hasta 3 intentos. Si la rodilla pasa de 3/10, corta.',
   '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va un trote y un circuito corto sin pesas.',
@@ -916,6 +916,7 @@ function runPresc(ex, date){
   return '';
 }
 /* Cargas: los porcentajes salen del 1RM de referencia (medido en la semana 1 o estimado) */
+const RM_COMENT = {bp:'28 dic: 85 kg real · 90 kg con impulso. Pausas de 2 min.'};   // comentarios del plan
 const RM_EST = {sq:120, bp:85, dl:135, dom:30, fon:35};
 const RMK = {box:'sq', banca:'bp', dl:'dl'};
 const RM_TEST = {sq:'rmsq', bp:'rmbp', dl:'rmdl', dom:'rmdom', fon:'rmfon'};
@@ -1989,7 +1990,7 @@ function testsHTML(){
 function rmEditorHTML(){
   const rows = Object.keys(RM_EST).map(l => {
     const r = S.settings.rm && S.settings.rm[l], added = l === 'dom' || l === 'fon';
-    return `<div class="run-row"><label for="rm-${l}">${esc(RM_NAME[l])}${added ? ' (lastre)' : ''}</label><div class="row"><input class="num" id="rm-${l}" inputmode="decimal" autocomplete="off" data-rm="${l}" value="${esc(inp(rmBase(l)))}" style="max-width:96px"><span class="muted sm">${r ? 'medido' : 'estimado'}</span></div></div>`;
+    return `<div class="run-row"><label for="rm-${l}">${esc(RM_NAME[l])}${added ? ' (lastre)' : ''}</label><div class="row"><input class="num" id="rm-${l}" inputmode="decimal" autocomplete="off" data-rm="${l}" value="${esc(inp(rmBase(l)))}" style="max-width:96px"><span class="muted sm">${r ? 'medido' : 'estimado'}</span></div></div>${RM_COMENT[l] ? `<p class="muted sm">${esc(RM_COMENT[l])}</p>` : ''}`;
   }).join('');
   return `<details class="dt"><summary>Marcas que usa el plan</summary><div class="stack" style="margin-top:12px"><p class="muted sm">Las cargas de sentadilla, banca y peso muerto se calculan como porcentaje de estas marcas. Si todavía no mides una, el plan usa un estimado. Cámbialas cuando quieras.</p>${rows}${S.settings.rm && Object.keys(S.settings.rm).length ? '<button class="btn sm" type="button" data-act="rmreset">Volver a los estimados</button>' : ''}</div></details>`;
 }
@@ -2050,6 +2051,7 @@ function weekSummary(date){
   if (ts.length) L.push('', 'Tests:', ...ts.map(t => { const tt = TT[t.test]; return `- ${tt ? tt.name : t.test} (${shortDay(t.date)}): ${tt ? testVal(tt, t.value) : t.value}`; }));
   const rs = Object.keys(RM_NAME).map(k => [k, (S.settings.rm || {})[k]]).filter(([, r]) => r && r.kg != null);
   if (rs.length) L.push('', 'RM guardados: ' + rs.map(([k, r]) => `${RM_NAME[k]} ${k === 'dom' || k === 'fon' ? '+' : ''}${fmt(r.kg)} kg`).join(' · '));
+  if (mon === WEEK1) L.push(`Comentario banca: ${RM_COMENT.bp}`);
   const sym = ss.map(s => symmetry(s.items && s.items.rod_ext)).filter(v => v != null);
   if (sym.length) L.push(`Simetría extensión (operada/sana): ${sym.map(v => Math.round(v) + '%').join(' · ')}`);
   const kd = ss.filter(s => s.knee != null).map(s => `${(SESS[s.key] && SESS[s.key].name) || s.name} ${s.knee}/10`);
