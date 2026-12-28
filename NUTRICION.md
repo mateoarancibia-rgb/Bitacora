@@ -2,9 +2,9 @@
 
 Meta de Mateo (1,69 m, ≈ 72 kg), pensada para subir de a poco (0,15 a 0,35 kg por semana) mientras entrena 6 días y prepara el 21K de Viña. Todo se registra en la app: **Hoy → Comida de hoy** (suma cada comida en gramos) y **Progreso → Comida**.
 
-## Meta diaria, promedio de la semana
+## Meta diaria
 
-Se cuenta el **promedio de los 7 días**: unos días se come más y otros menos, lo que importa es que la semana cierre en este número.
+El objetivo es el mismo todos los días. Para evaluar se mira el promedio de 7 días: un día suelto no cambia nada.
 
 | | Meta diaria |
 |---|---|
@@ -17,21 +17,9 @@ Punto de partida desde el 28 de diciembre; se evalúa con el peso.
 
 Cuentas: 4 kcal por gramo de proteína y de carbohidratos, 9 kcal por gramo de grasa.
 
-## Cómo repartirlo en la semana
+## Registro
 
-La proteína (140 g) y las grasas (90 g) quedan iguales todos los días. Lo que sube y baja es el carbohidrato, según lo que entrenas:
-
-| Día | Qué toca (pretemporada; entre paréntesis, en el club) | Proteína | Carbos | Grasas | kcal |
-|---|---|---|---|---|---|
-| Lunes | Torso A (gimnasio de piernas y práctica) | 140 g | 390 g (en el club 440 g) | 90 g | 2.930 (en el club 3.130) |
-| Martes | velocidad y Pierna A (práctica) | 140 g | 440 g | 90 g | 3.130 |
-| Miércoles | calistenia, bíceps y core (tirada larga y gimnasio de torso) | 140 g | 390 g | 90 g | 2.930 |
-| Jueves | calidad de carrera y Pierna B (práctica) | 140 g | 440 g | 90 g | 3.130 |
-| Viernes | Torso B (gimnasio corto) | 140 g | 390 g | 90 g | 2.930 |
-| Sábado | tirada larga (partido) | 140 g | 530 g | 90 g | 3.490 |
-| Domingo | descanso | 140 g | 290 g | 90 g | 2.530 |
-
-En la semana 1 y la semana del 21K cambia el reparto por día, pero la meta de la semana es la misma. La app calcula la meta del día y te la muestra en la tarjeta de Hoy.
+El objetivo es el mismo todos los días: **3.000 kcal**. En **Hoy → Comida** se anotan las calorías del día directamente, o se suman comidas por calorías o por gramos.
 
 ## Números cerrados
 
