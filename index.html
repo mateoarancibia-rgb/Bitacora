@@ -81,7 +81,7 @@ main{padding-block:16px calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 40p
 
 /* Pestañas */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.tabrow{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabrow{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tabh);color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;letter-spacing:.02em}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -323,6 +323,11 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 .run-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .run-row>span,.run-row>label{flex:1 1 0;min-width:0;font-weight:600;font-size:15px;line-height:1.25}
 .run-row .stepper.mini{flex:0 0 190px}
+.esq-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.3}
+.esq-row time{color:var(--muted);font-variant-numeric:tabular-nums}
+.esq-row.train span{font-weight:700}
+.esq-row.drop span{font-weight:700;color:var(--accent)}
+.guide summary .esq-d{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:10px}
 .daybtn{justify-content:flex-start;text-align:left;gap:12px;width:100%;padding:9px 14px;line-height:1.25}
 .daybtn b{flex:none;min-width:50px}
 .daybtn span{font-weight:500}
@@ -346,6 +351,7 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 <main class="wrap" id="app">
   <div id="banner"></div>
   <section class="view" id="v-hoy" aria-label="Hoy"></section>
+  <section class="view" id="v-semana" aria-label="Semana" hidden></section>
   <section class="view" id="v-trote" aria-label="Trote" hidden></section>
   <section class="view" id="v-progreso" aria-label="Progreso" hidden></section>
   <section class="view" id="v-historial" aria-label="Historial" hidden></section>
@@ -354,6 +360,7 @@ body.ro main input,body.ro main textarea{pointer-events:none;opacity:.7}
 <nav class="tabs" aria-label="Secciones">
   <div class="tabrow">
     <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Hoy</a>
+    <a href="#semana" data-v="semana"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>Semana</a>
     <a href="#trote" data-v="trote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c4.5 0 4-6.5 7.5-6.5S16 6 19.5 6"/><circle cx="4.5" cy="19" r="1.7"/><circle cx="19.5" cy="5.5" r="1.7"/></svg>Trote</a>
     <a href="#progreso" data-v="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l4-4.5 3 3 5.5-6.5"/></svg>Progreso</a>
     <a href="#historial" data-v="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1.1"/><circle cx="4.8" cy="12" r="1.1"/><circle cx="4.8" cy="17.5" r="1.1"/></svg>Historial</a>
@@ -383,7 +390,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v58';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v59';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1238,7 +1245,7 @@ function flushBody(){
 
 /* ---------------- Render general ---------------- */
 const app = $('#app');
-const VIEWS = ['hoy','trote','progreso','historial'];
+const VIEWS = ['hoy','semana','trote','progreso','historial'];
 const viewFromHash = () => { const h = (location.hash || '').slice(1); return VIEWS.includes(h) ? h : 'hoy'; };
 function defaultDate(){ const t = todayISO(); return t < START ? START : t; }
 function defaultSlot(date){ return (dayPlan(date).length > 1 && date === todayISO() && new Date().getHours() >= 13) ? 1 : 0; }
@@ -1251,7 +1258,7 @@ function render(){
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== S.view; });
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.v === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   renderHeader(); renderBanner();
-  const fn = {hoy:viewHoy, trote:viewTrote, progreso:viewProgreso, historial:viewHistorial}[S.view];
+  const fn = {hoy:viewHoy, semana:viewSemana, trote:viewTrote, progreso:viewProgreso, historial:viewHistorial}[S.view];
   $('#v-' + S.view).innerHTML = fn();
 }
 function chipText(date){
@@ -1559,6 +1566,67 @@ function runPlanCardHTML(){
   if (ph === 'pre' || ph === 'club') h += `<p class="muted sm">${wk >= 2 && wk <= 4 ? 'Semanas 2 a 4: trota 4 min y camina 1 min. ' : ''}Si la rodilla duele 3 o más sobre 10 o amanece hinchada, no trotes: haz bici o elíptica el mismo tiempo.</p>`;
   h += `<div class="row">${rp.edited ? '<button class="btn sm" type="button" data-act="runreset">Volver al plan</button>' : ''}</div>${scale}</div>`;
   return h;
+}
+/* Pestaña Semana: esquema de guía (no se marca ni cuenta como incumplido) y horas de drop.
+   Horas en settings.drop = {fecha: horas}; meta en settings.dropGoal. */
+const DROP_START = '2027-01-04';
+const GYM_AT = {w1campo:'08:30', w1piernaA:'10:30', w1torsoA:'10:00', w1torsoB:'10:00', w1piernaB:'10:00', w1suave:'19:00', w1ano:'Libre', torsoA27:'10:00', piernaA27:'10:00', calis27:'10:00', piernaB27:'10:00', torsoB27:'10:00', vel27:'19:00', calidadPM:'19:00', tirada27:'19:00'};
+const DROP_DAY = {1:[['07:30–09:30',2],['12:00–13:00',1],['16:30–20:30',4]], 2:[['07:30–09:30',2],['12:00–13:00',1],['15:15–18:15',3]], 3:[['07:30–09:30',2],['12:00–13:00',1],['16:30–20:30',4]], 4:[['07:30–09:30',2],['12:00–13:00',1],['15:15–18:15',3]], 5:[['07:30–09:30',2],['12:00–13:00',1],['17:30–20:30',3]], 6:[['07:30–12:30',5],['14:00–17:00',3]], 0:[]};
+const dropPlan = date => date < DROP_START || !['pre'].includes(phaseOf(date)) ? 0 : sum(DROP_DAY[parse(date).getDay()].map(x => x[1]));
+const dropH = date => Number((S.settings.drop || {})[date]) || 0;
+const dropGoal = () => { const g = Number(S.settings.dropGoal); return g > 0 ? g : 40; };
+const dropWeek = mon => sum(Array.from({length:7}, (_, i) => dropH(addDays(mon, i))));
+function esquema(date){
+  const ph = phaseOf(date), dow = parse(date).getDay(), rows = [];
+  const add = (t, w, c) => rows.push([t, w, c || '']);
+  const keys = dayPlan(date).filter(k => k !== 'desc27');
+  if (ph !== 'sem1' && ph !== 'pre') {
+    if (!keys.length) add('Libre', 'Descanso');
+    keys.forEach(k => add(SESS[k].slot === 'Noche' ? SESS[k].time : SESS[k].slot === 'AM' ? 'Mañana' : SESS[k].slot === 'PM' ? 'Tarde' : 'Libre', SESS[k].name, 'train'));
+    return rows;
+  }
+  add('07:00', 'Despertar, agua y luz natural');
+  if (ph === 'sem1' && dow >= 1 && dow <= 4) add('07:30', 'Desayuno: hoy hay RM, sin ayuno');
+  keys.forEach(k => {
+    const t = dow === 6 ? (date >= '2027-03-01' || k !== 'tirada27' ? '18:00' : '19:00') : dow === 0 ? 'Libre' : (GYM_AT[k] || 'Libre');
+    add(t, SESS[k].name, 'train');
+  });
+  if (date >= DROP_START) DROP_DAY[dow].forEach(([t]) => add(t, 'Drop', 'drop'));
+  else if (dow) add('Libre', 'Drop: las horas que alcances', 'drop');
+  add('13:00', 'Almuerzo');
+  if (dow === 2 || dow === 4) add('14:00–15:00', 'Piscina');
+  else if (dow === 1 || dow === 3) add(date >= DROP_START ? '14:00–16:00' : '14:00–17:00', 'Playa');
+  else if (dow === 5) add('14:00–17:00', 'Playa');
+  else if (dow === 0) add('Libre', 'Playa y descanso');
+  add(dow === 6 ? '17:00' : dow === 2 || dow === 4 ? '16:30' : '16:00', 'Colación');
+  if ([1, 3, 5].includes(dow)) add('18:30', 'Once');
+  add(dow === 2 || dow === 4 ? '20:00' : dow === 6 ? '20:15' : '20:30', 'Cena, antes de las 21:00');
+  add('00:00', 'A dormir');
+  const key = t => t === 'Libre' ? '12:59' : t === '00:00' ? '24:00' : t.slice(0, 5);
+  return rows.map((r, i) => [r, i]).sort((a, b) => key(a[0][0]).localeCompare(key(b[0][0])) || a[1] - b[1]).map(x => x[0]);
+}
+function dropCardHTML(mon){
+  const free = mon < DROP_START, tot = dropWeek(mon), goal = dropGoal(), h1 = v => fmt(Math.round(v * 10) / 10);
+  const step = (act, attr, val, lbl) => `<div class="stepper mini"><button class="btn icon" type="button" data-act="${act}" ${attr} data-d="-1" aria-label="Menos: ${esc(lbl)}">−</button><output><b>${h1(val)}</b> h</output><button class="btn icon" type="button" data-act="${act}" ${attr} data-d="1" aria-label="Más: ${esc(lbl)}">+</button></div>`;
+  let h = `<div class="card pad stack" id="dropCard"><div class="row between"><h2 class="h">Drop</h2><b style="font-size:20px;white-space:nowrap">${h1(tot)}${free ? ' h' : ` de ${h1(goal)} h`}</b></div>`;
+  h += free ? '<p class="muted sm">Esta semana no tiene meta: anota las horas que alcances. La meta parte el lunes 4 de enero.</p>' : `<div class="nu-bar"><i style="width:${Math.min(100, Math.round(tot / goal * 100))}%"></i></div>`;
+  h += weekDays(mon).map(d => `<div class="run-row"><span>${esc(shortDay(d))}${dropPlan(d) ? `<small class="muted" style="display:block;font-weight:500">esquema ${dropPlan(d)} h</small>` : ''}</span>${step('drop', `data-date="${d}"`, dropH(d), 'horas del ' + shortDay(d))}</div>`).join('');
+  if (!free) h += `<div class="run-row" style="border-top:1px solid var(--line);padding-top:12px"><span>Meta semanal</span>${step('dropgoal', '', goal, 'meta semanal')}</div>`;
+  const past = []; for (let m = mondayOf(START); m <= mondayOf(todayISO()); m = addDays(m, 7)) if (m !== mon && dropWeek(m)) past.push(m);
+  if (past.length) h += `<div class="field"><span class="label">Otras semanas</span>${past.slice(-8).reverse().map(m => `<div class="row between"><span class="sm">Semana del ${esc(shortDate(m))}</span><b>${h1(dropWeek(m))} h</b></div>`).join('')}</div>`;
+  return h + '</div>';
+}
+function viewSemana(){
+  const mon = mondayOf(S.date), sun = addDays(mon, 6), t = todayISO(), ph = phaseOf(mon), own = ph === 'sem1' || ph === 'pre';
+  let h = `<div class="weeknav"><button class="btn icon" type="button" data-act="day" data-d="-7" aria-label="Semana anterior"${mon <= START ? ' disabled' : ''}>${ICON.left}</button><div><b>${esc(shortDate(mon))} – ${esc(shortDate(sun))}</b><span class="muted sm">${esc(weekLabel(sun))}</span></div><button class="btn icon" type="button" data-act="day" data-d="7" aria-label="Semana siguiente">${ICON.right}</button></div>`;
+  h += dropCardHTML(mon);
+  h += `<div class="card pad stack-sm"><h2 class="h">Esquema semanal</h2><p class="muted sm">${own ? 'Es una guía. Si un día no se cumple, no pasa nada: sigue con el siguiente.' : 'Con el club cambian los horarios. Aquí ves los entrenamientos de cada día; las horas de drop se ordenan cuando tengas el calendario de prácticas.'}</p>`;
+  h += weekDays(mon).map(d => {
+    const names = dayPlan(d).filter(k => k !== 'desc27').map(k => SESS[k].name).join(' + ') || 'Descanso';
+    const open = S.esqOpen && d in S.esqOpen ? S.esqOpen[d] : d === t;
+    return `<details class="guide esq" data-date="${d}"${open ? ' open' : ''} style="border-top:1px solid var(--line);padding:10px 0"><summary><span class="esq-d"><b>${esc(shortDay(d))}${d === t ? ' · hoy' : ''}</b><span class="muted sm">${esc(names)}${dropPlan(d) ? ` · ${dropPlan(d)} h de drop` : ''}</span></span></summary><div style="margin-top:8px">${esquema(d).map(([a, w, c]) => `<div class="esq-row ${c}"><time>${esc(a)}</time><span>${esc(w)}</span></div>`).join('')}</div></details>`;
+  }).join('');
+  return h + '</div>';
 }
 function viewTrote(){
   const mon = mondayOf(S.date), sun = addDays(mon, 6);
@@ -2007,6 +2075,13 @@ function onClick(e){
   switch (act) {
     case 'goday': changeDate(b.dataset.date); location.hash = '#hoy'; break;
     case 'day': changeDate(addDays(S.date, Number(b.dataset.d))); break;
+    case 'drop': {
+      const d = b.dataset.date; if (!validDate(d)) return;
+      const v = Math.max(0, Math.min(16, dropH(d) + Number(b.dataset.d) * .5)), all = Object.assign({}, S.settings.drop);
+      if (v) all[d] = v; else delete all[d];
+      put('settings', 'main', Object.assign({}, S.settings, {drop:all})); render(); break;
+    }
+    case 'dropgoal': put('settings', 'main', Object.assign({}, S.settings, {dropGoal:Math.max(5, Math.min(80, dropGoal() + Number(b.dataset.d)))})); render(); break;
     case 'swapday': {
       const x = S.date, y = b.dataset.date;
       if (!validDate(y) || x === y || mondayOf(x) !== mondayOf(y) || y < PLAN_START || y === RACE || dayHasLog(x) || dayHasLog(y)) return;
@@ -2247,7 +2322,7 @@ window.addEventListener('scroll', hideTip, {passive:true});
 app.addEventListener('click', onClick);
 app.addEventListener('input', onInput);
 app.addEventListener('change', onChange);
-app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; }, true);
+app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; if (e.target.classList && e.target.classList.contains('esq')) (S.esqOpen = S.esqOpen || {})[e.target.dataset.date] = e.target.open; }, true);
 app.addEventListener('click', e => { const lbl = e.target.closest('.datebtn'); if (!lbl) return; const i = lbl.querySelector('input'); try { if (i && i.showPicker) i.showPicker(); } catch (err) {} });
 window.addEventListener('hashchange', () => {
   flushAll(); pruneDrafts();
