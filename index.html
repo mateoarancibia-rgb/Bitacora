@@ -390,7 +390,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v60';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v61';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1586,14 +1586,13 @@ function esquema(date){
     return rows;
   }
   add('07:00', 'Despertar, agua y luz natural');
-  if (ph === 'sem1' && dow >= 1 && dow <= 4) add('07:30', 'Desayuno: hoy hay RM, sin ayuno');
   keys.forEach(k => {
     const t = dow === 6 ? (date >= '2027-03-01' || k !== 'tirada27' ? '18:00' : '19:00') : dow === 0 ? 'Libre' : (GYM_AT[k] || 'Libre');
     add(t, SESS[k].name, 'train');
   });
   if (date >= DROP_START) DROP_DAY[dow].forEach(([t]) => add(t, 'Drop', 'drop'));
   else if (dow) add('Libre', 'Drop: las horas que alcances', 'drop');
-  add('13:00', 'Almuerzo');
+  add('13:00', 'Almuerzo: se rompe el ayuno');
   if (dow === 2 || dow === 4) add('14:00–15:00', 'Piscina');
   else if (dow === 1 || dow === 3) add(date >= DROP_START ? '14:00–16:00' : '14:00–17:00', 'Playa');
   else if (dow === 5) add('14:00–17:00', 'Playa');

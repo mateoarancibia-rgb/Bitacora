@@ -56,7 +56,7 @@ Todos los días, **16 horas**: se come entre las **13:00 y las 21:00** (en total
 | 18:30 | Once | 600 | 30 g |
 | 20:45 | Cena | 800 | 40 g |
 
-Excepciones: antes de un RM, de una tirada larga de 75 min o más y del 21K se come 2 a 3 horas antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
+También la semana de los RM (28 al 31 de diciembre); si hay mareo o falta de fuerza, se corta el ayuno y se come. Excepciones: antes de una tirada larga de 75 min o más y del 21K se come 2 a 3 horas antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
 
 ## Sueño
 
