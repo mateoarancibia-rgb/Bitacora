@@ -390,7 +390,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v59';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v60';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -834,7 +834,7 @@ const sleepPlan = () => Object.assign({}, SLEEP_PLAN, S.settings.sleep || {});
 /* Carbohidratos por día (dom a sáb). En la playa, la semana 1 y la del 21K cambia el reparto, no el promedio. */
 const C_DAYS = {pre:[320,430,480,430,480,430,580], playa:[320,480,430,430,480,430,430], sem1:[320,480,480,480,480,430,480], club:[320,480,480,430,480,430,580], sem14:[580,430,430,380,400,400,580]};
 const C_MEAN = {pre:450, club:3200 / 7};
-const MACROS = {pre:{p:140, c:450, g:90}, club:{p:140, c:460, g:90}};
+const MACROS = {pre:{p:140, c:410, g:90}, club:{p:140, c:410, g:90}};   // 3.000 kcal por ahora, a pedido
 const isClubTime = date => date >= clubStart();
 function macroTarget(date){
   const m = S.settings.macros;

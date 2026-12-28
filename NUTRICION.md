@@ -6,12 +6,14 @@ Meta de Mateo (1,69 m, ≈ 72 kg), pensada para subir de a poco (0,15 a 0,35 kg 
 
 Se cuenta el **promedio de los 7 días**: unos días se come más y otros menos, lo que importa es que la semana cierre en este número.
 
-| | Pretemporada (hasta el 7 de marzo) | Club (desde el 8 de marzo) |
-|---|---|---|
-| Proteína | **140 g** | **140 g** |
-| Carbohidratos | **450 g** | **460 g** |
-| Grasas | **90 g** | **90 g** |
-| Calorías | ≈ 3.170 kcal | ≈ 3.210 kcal |
+| | Meta diaria |
+|---|---|
+| Proteína | **140 g** |
+| Carbohidratos | **410 g** |
+| Grasas | **90 g** |
+| Calorías | ≈ **3.000 kcal** |
+
+Punto de partida desde el 28 de diciembre; se evalúa con el peso.
 
 Cuentas: 4 kcal por gramo de proteína y de carbohidratos, 9 kcal por gramo de grasa.
 
@@ -21,13 +23,13 @@ La proteína (140 g) y las grasas (90 g) quedan iguales todos los días. Lo que 
 
 | Día | Qué toca (pretemporada; entre paréntesis, en el club) | Proteína | Carbos | Grasas | kcal |
 |---|---|---|---|---|---|
-| Lunes | Torso A (gimnasio de piernas y práctica) | 140 g | 430 g (en el club 480 g) | 90 g | 3.090 (en el club 3.290) |
-| Martes | velocidad y Pierna A (práctica) | 140 g | 480 g | 90 g | 3.290 |
-| Miércoles | calistenia, bíceps y core (tirada larga y gimnasio de torso) | 140 g | 430 g | 90 g | 3.090 |
-| Jueves | calidad de carrera y Pierna B (práctica) | 140 g | 480 g | 90 g | 3.290 |
-| Viernes | Torso B (gimnasio corto) | 140 g | 430 g | 90 g | 3.090 |
-| Sábado | tirada larga (partido) | 140 g | 580 g | 90 g | 3.690 |
-| Domingo | descanso | 140 g | 320 g | 90 g | 2.650 |
+| Lunes | Torso A (gimnasio de piernas y práctica) | 140 g | 390 g (en el club 440 g) | 90 g | 2.930 (en el club 3.130) |
+| Martes | velocidad y Pierna A (práctica) | 140 g | 440 g | 90 g | 3.130 |
+| Miércoles | calistenia, bíceps y core (tirada larga y gimnasio de torso) | 140 g | 390 g | 90 g | 2.930 |
+| Jueves | calidad de carrera y Pierna B (práctica) | 140 g | 440 g | 90 g | 3.130 |
+| Viernes | Torso B (gimnasio corto) | 140 g | 390 g | 90 g | 2.930 |
+| Sábado | tirada larga (partido) | 140 g | 530 g | 90 g | 3.490 |
+| Domingo | descanso | 140 g | 290 g | 90 g | 2.530 |
 
 En la semana 1 y la semana del 21K cambia el reparto por día, pero la meta de la semana es la misma. La app calcula la meta del día y te la muestra en la tarjeta de Hoy.
 
@@ -49,10 +51,10 @@ Todos los días, **16 horas**: se come entre las **13:00 y las 21:00** (en total
 
 | Hora | Comida | kcal | Proteína |
 |---|---|---|---|
-| 13:00 | Almuerzo | 1.100 | 45 g |
-| 16:00 | Colación en la playa | 600 | 25 g |
-| 18:30 | Once | 650 | 30 g |
-| 20:45 | Cena | 820 | 40 g |
+| 13:00 | Almuerzo | 1.050 | 45 g |
+| 16:00 | Colación en la playa | 550 | 25 g |
+| 18:30 | Once | 600 | 30 g |
+| 20:45 | Cena | 800 | 40 g |
 
 Excepciones: antes de un RM, de una tirada larga de 75 min o más y del 21K se come 2 a 3 horas antes. Si el peso baja 2 semanas seguidas, el ayuno se acorta a 14 horas.
 
