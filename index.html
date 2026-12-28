@@ -521,7 +521,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v64';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v65';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -2046,6 +2046,10 @@ function weekSummary(date){
   const sets = [];
   ss.forEach(s => Object.keys(s.items || {}).forEach(k => { const ex = EX[k]; const it = s.items[k]; if (ex && it && it.sets && it.sets.some(x => x.done)) sets.push(`- ${ex.name} (${DOW[parse(s.date).getDay()]}): ${setsSummary(it, ex)}`); }));
   if (sets.length) L.push('', 'Series hechas:', ...sets);
+  const ts = [...S.tests.values()].filter(t => t.date >= mon && t.date <= sun).sort((x, y) => x.date.localeCompare(y.date));
+  if (ts.length) L.push('', 'Tests:', ...ts.map(t => { const tt = TT[t.test]; return `- ${tt ? tt.name : t.test} (${shortDay(t.date)}): ${tt ? testVal(tt, t.value) : t.value}`; }));
+  const rs = Object.keys(RM_NAME).map(k => [k, (S.settings.rm || {})[k]]).filter(([, r]) => r && r.kg != null);
+  if (rs.length) L.push('', 'RM guardados: ' + rs.map(([k, r]) => `${RM_NAME[k]} ${k === 'dom' || k === 'fon' ? '+' : ''}${fmt(r.kg)} kg`).join(' · '));
   const sym = ss.map(s => symmetry(s.items && s.items.rod_ext)).filter(v => v != null);
   if (sym.length) L.push(`Simetría extensión (operada/sana): ${sym.map(v => Math.round(v) + '%').join(' · ')}`);
   const kd = ss.filter(s => s.knee != null).map(s => `${(SESS[s.key] && SESS[s.key].name) || s.name} ${s.knee}/10`);
