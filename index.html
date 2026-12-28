@@ -383,7 +383,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v57';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v58';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1333,7 +1333,7 @@ function sessionHTML(date, sk, L){
   const items = s.items || {};
   const kneeSess = keysFor(date, sk).some(k => EX[k].knee);
   const pre = typeof t.pre === 'function' ? t.pre(date) : t.pre;
-  let h = `<div class="session" data-sk="${sk}"><div class="sess-head"><div><h2>${esc(t.name)}</h2><p class="sess-meta">${esc([t.slot, t.time].filter(Boolean).join(' · '))}${s.done ? `${t.slot || t.time ? ' · ' : ''}<span class="ok">Terminada</span>` : ''}</p></div><span id="sp-${sk}">${sessProgress(s, sk, date)}</span></div>`;
+  let h = `<div class="session" data-sk="${sk}"><div class="sess-head"><div><h2>${esc(t.name)}</h2><p class="sess-meta">${esc([dayPlan(date).length > 1 && t.slot, t.time].filter(Boolean).join(' · '))}${s.done ? `${dayPlan(date).length > 1 && t.slot || t.time ? ' · ' : ''}<span class="ok">Terminada</span>` : ''}</p></div><span id="sp-${sk}">${sessProgress(s, sk, date)}</span></div>`;
   if (L === 'rojo' && kneeSess) h += '<div class="sess-warn">Rodilla en rojo: salta lo marcado y haz solo torso, bici suave o caminata.</div>';
   if (pre) h += `<p class="sess-pre">${esc(pre)}</p>`;
   let group = null;
