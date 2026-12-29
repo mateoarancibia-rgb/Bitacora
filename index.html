@@ -542,7 +542,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v71';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v72';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -636,7 +636,7 @@ Object.assign(EX, {
   tSaltoV:{name:'Test: salto vertical',kind:'test',test:'saltoV',label:'El mejor de 3 intentos, con 1 min de pausa. Anota los cm.',knee:true,sub:'se salta hoy: queda para la semana 2'},
   tSprint10:{name:'Test: sprint de 10 m',kind:'test',test:'sprint10',label:'3 intentos con 3 min de pausa. Anota el mejor.',knee:true,sub:'se salta hoy: queda para la semana 2'},
   tSprint30:{name:'Test: sprint de 30 m',kind:'test',test:'sprint30',label:'2 intentos con 4 min de pausa. Anota el mejor.',knee:true,sub:'se salta hoy: queda para la semana 2'},
-  tAgil:{name:'Test: 5-10-5 (agilidad)',kind:'test',test:'agil',label:'2 intentos por lado con 3 min de pausa. Anota el mejor tiempo.',knee:true,sub:'se salta hoy: queda para la semana 2'},
+  tAgil:{name:'Test: 5-10-5 (agilidad)',kind:'test',test:'agil',label:'3 conos en línea, cada 5 m. Parte en el del medio: 5 m a un lado, 10 m al otro y 5 m de vuelta al medio, tocando la línea en cada giro. 2 intentos por lado con 3 min de pausa. Anota el mejor tiempo.',knee:true,sub:'se salta hoy: queda para la semana 2'},
   tSim:{name:'Test: simetría de rodilla',kind:'test',test:'simetria',label:'Extensión a una pierna con el mismo peso en cada pierna y repeticiones máximas, o la medición de tu kinesiólogo. Simetría = operada ÷ sana.'},
   t5k:{name:'Test: 5 km de control',kind:'test',test:'cinco',label:'En plano, a un ritmo parejo que puedas sostener. Anota el tiempo.',knee:true},
   dl:{name:'Peso muerto convencional',short:'Peso muerto',kind:'load',sets:3,reps:5,rir:2,start:100,step:5,rest:180,lift:true,knee:true,note:'Barra pegada a las piernas, espalda neutra y empuja el piso. Cada repetición parte desde el suelo, sin rebote.',sub:'rumano con la misma carga'},
@@ -705,7 +705,7 @@ Object.assign(SESS, {
   pl26:{name:'Playa: trote y circuito',time:'~45 min',pre:'Igual que ayer, con las flexiones con los pies elevados. Sin saltos ni sprints.',items:['plTrote2','plFlexPies','plPica','plPlLat','plDead','plCurl','plDomBarra']},
   pl27:{name:'Vuelta a casa',time:'~40 min',pre:'Hoy no se trota: caminata, movilidad y cama temprano para llegar fresco al lunes.',items:['plCamina','movHip','plCama']},
   /* Semana 1 (28 dic–3 ene): tests dentro de sesiones completas */
-  w1campo:{name:'Tests de campo',slot:'08:30',time:'~40 min',pre:'Con las piernas frescas y la rodilla en verde. Si duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2. Anota cada resultado con el botón de su tarjeta.',items:['calVel','tSaltoV','tSprint10','tSprint30','tAgil','tSim']},
+  w1campo:{name:'Tests de campo',slot:'08:30',time:'~40 min',pre:'Con las piernas frescas y la rodilla en verde. Si duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints y quedan para la semana 2. Anota cada resultado con el botón de su tarjeta.',items:['calVel','tSaltoV','tSprint10','tSprint30','tAgil']},
   w1torsoA:{name:'Torso A: 1RM de banca y dominada',time:'~60 min',pre:'Un solo intento pesado por ejercicio, dentro de una sesión completa. El resto, como en el bloque A y con una serie menos.',
     items:['calHom','rmBp','rmDom','remo','vuelos','curlM','rueda'],
     over:{remo:{sets:2},vuelos:{sets:2},curlM:{sets:2},rueda:{sets:2}},
