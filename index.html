@@ -542,7 +542,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v72';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v73';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -710,9 +710,9 @@ Object.assign(SESS, {
     items:['calHom','rmBp','rmDom','remo','vuelos','curlM','rueda'],
     over:{remo:{sets:2},vuelos:{sets:2},curlM:{sets:2},rueda:{sets:2}},
     pairs:[{a:'remo',b:'vuelos',note:'Alterna una serie de remo con una de vuelos, y descansa.'},{a:'curlM',b:'rueda',note:'Alterna una serie de curl con una de rueda, y descansa.'}]},
-  w1piernaA:{name:'Pierna A: 1RM de sentadilla',slot:'10:30',time:'~75 min',pre:'Bloque de rodilla en vez del calentamiento general; después, rampa y hasta 3 intentos. Luego 2×5 al 70 % de tu 1RM y el resto con una serie menos. Gemelos y Copenhagen, como cada martes.',
+  w1piernaA:{name:'Pierna A: 1RM de sentadilla',slot:'10:30',time:'~75 min',pre:'Calentamiento corto, porque ya vienes caliente de los tests; después, rampa y hasta 3 intentos. Luego 2×5 al 70 % de tu 1RM y el resto con una serie menos. Gemelos y Copenhagen, como cada martes.',
     items:['kneeBlock','rmSq','box','bulg','nordic','colgado','rod_gem3','cph2'],
-    over:{box:{sets:2,reps:5,repsLabel:null,pct:.70},bulg:{sets:2},nordic:{sets:2},colgado:{sets:2}}},
+    over:{kneeBlock:{name:'Calentamiento',label:'Rolleo 5 min y sentadilla 2×8 con la barra sola (ya vienes caliente de los tests).'},box:{sets:2,reps:5,repsLabel:null,pct:.70},bulg:{sets:2},nordic:{sets:2},colgado:{sets:2}}},
   w1suave:{name:'Trote suave',slot:'PM',time:'~20 min',pre:'Muy suave, para soltar las piernas después del peso muerto. Si la rodilla está cargada, camina.',items:['suave']},
   w1piernaB:{name:'Pierna B: 1RM de peso muerto',slot:'AM',time:'~75 min',pre:'En la mañana, porque el 31 muchos gimnasios cierran temprano. Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y granjero con una serie menos.',
     items:['kneeBlock','rmDl','rdl','hip','granjero'],
@@ -849,7 +849,7 @@ const DAY_NOTE = {
   '2026-12-25':'Playa: sin gimnasio, trote suave en arena firme y circuito de peso corporal.',
   '2026-12-27':'Vuelta a casa: hoy no se trota. Cama a las 00:00 para llegar fresco al lunes.',
   '2026-12-28':'Semana 1: los tests van dentro de sesiones completas. Hoy, 1RM de banca y de dominada con lastre. Banca: 85 kg real y 90 kg con impulso, con pausas de 2 min. El plan usa 85.',
-  '2026-12-29':'Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints. Descansa una hora entre los tests de campo y las pesas. 1RM de sentadilla: bloque de rodilla, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
+  '2026-12-29':'Si la rodilla duele 3 o más sobre 10 o amanece hinchada, se saltan los saltos y sprints. Descansa una hora entre los tests de campo y las pesas. 1RM de sentadilla: calentamiento corto, rampa y hasta 3 intentos, con barras de seguridad. Si la rodilla pasa de 3/10, corta.',
   '2026-12-31':'1RM de peso muerto: bloque de rodilla, rampa y hasta 3 intentos. Si la rodilla pasa de 3/10, corta.',
   '2027-01-01':'Año Nuevo: el gimnasio está cerrado. Hoy va un trote y un circuito corto sin pesas.',
   '2027-02-20':'5K de control: reemplaza la tirada larga. Con ese tiempo fijo el ritmo del 21K; anótalo en Progreso → Tests.',
