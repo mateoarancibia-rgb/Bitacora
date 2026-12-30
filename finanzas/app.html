@@ -628,7 +628,7 @@ function abreCodigo(texto) {
       if (k === 'metas') { const m = Math.abs(n(x.monto)); if (m) pon(k, id, {nombre: tx(x.nombre, 40) || 'Mi meta', monto: m, fecha: ES_FECHA.test(x.fecha) ? x.fecha : FIN, extra: !!x.extra}); }
       else if (k === 'planes') { const m = n(x.monto); if (m) pon(k, id, {nombre: tx(x.nombre, 40) || 'Sin nombre', monto: m, fecha: ES_FECHA.test(x.fecha) ? x.fecha : FIN}); }
       else if (k === 'fijos') { const m = Math.abs(n(x.monto)); if (m) pon(k, id, {nombre: tx(x.nombre, 40) || 'Cuenta', monto: m, dia: Math.max(1, Math.min(31, n(x.dia) || 1)), c: ICONO[x.c] ? x.c : 'Otro gasto'}); }
-      else if (k === 'negocio') { if (ES_FECHA.test(id)) { const r = {nota: tx(x.nota, 80), at: tx(x.at, 30)}; for (const c of ['ventas', 'fact', 'entro', 'producto', 'ads', 'otros']) r[c] = Math.abs(n(x[c])); pon(k, lunesDe(id), r); } }
+      else if (k === 'negocio') { if (ES_FECHA.test(id)) { const r = {}; for (const c of ['ventas', 'fact', 'entro', 'producto', 'ads', 'otros']) if (c in x) r[c] = Math.abs(n(x[c])); if (x.nota) r.nota = tx(x.nota, 80); if (x.at) r.at = tx(x.at, 30); if (Object.keys(r).length) pon(k, lunesDe(id), r); } }
       else if (/^[gia]$/.test(x.t) && ES_FECHA.test(x.d) && n(x.m)) {
         const L = x.t === 'g' ? CAT_G : CAT_I, r = {t: x.t, m: x.t === 'a' ? n(x.m) : Math.abs(n(x.m)), c: x.t === 'a' ? AJUSTE : L.some(e => e[0] === x.c) ? x.c : x.t === 'g' ? 'Otro gasto' : 'Otro ingreso', n: tx(x.n, 80), d: x.d, at: tx(x.at, 30)};
         if (x.f) r.f = tx(x.f, 40).replace(/[^\w-]/g, ''); pon('mov-' + x.d.slice(0, 7), id, r);

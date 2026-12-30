@@ -1,5 +1,5 @@
 // Sube este número cada vez que cambies app.html u otro archivo de esta carpeta
-const C = 'finanzas-v1';
+const C = 'finanzas-v2';
 const ARCHIVOS = ['./app.html', './manifest.webmanifest', './archivo-400.woff2', './archivo-600.woff2', './archivo-700.woff2', './archivo-800.woff2', './finanzas-180.png', './finanzas-192.png', './finanzas-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 // Solo borra copias viejas de esta app: la Bitácora vive en el mismo sitio y tiene las suyas
