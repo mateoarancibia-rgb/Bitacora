@@ -1,12 +1,12 @@
 // Sube este número cada vez que cambies app.html u otro archivo de esta carpeta
-const C = 'finanzas-v2';
+const C = 'finanzas-v3';
 const ARCHIVOS = ['./app.html', './manifest.webmanifest', './archivo-400.woff2', './archivo-600.woff2', './archivo-700.woff2', './archivo-800.woff2', './finanzas-180.png', './finanzas-192.png', './finanzas-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 // Solo borra copias viejas de esta app: la Bitácora vive en el mismo sitio y tiene las suyas
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('finanzas-') === 0 && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || /\/sw\.js$/.test(u.pathname)) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /\/(sw\.js|buzon\.json)$/.test(u.pathname)) return; // el buzón siempre va a la red
   if (e.request.mode === 'navigate') {
     // Abrir: la última versión publicada; si la señal es mala (3 s) o no hay internet, la copia guardada
     const copia = () => caches.match('./app.html');

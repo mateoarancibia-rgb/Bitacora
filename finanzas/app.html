@@ -22,6 +22,9 @@ Para leer los datos: pide a la persona que toque Plan > "Mi semana" (o Ajustes >
 Para dejar datos puestos: entrégale un código y que lo pegue en Plan > "Pegar un código". Formato:
 {"app":"finanzas2027","une":{ ...documentos... }}   agrega o cambia solo lo que traes; repetir el mismo código no duplica
 {"app":"finanzas2027","datos":{ ...documentos... }} reemplaza todo (así son los respaldos)
+Buzón, para cambiar datos desde el chat sin que la persona pegue nada: si cargó una vez {"app":"finanzas2027","llave":"..."}, la app lee buzon.json al abrirse y aplica cada mensaje una sola vez.
+    buzon.json = {"v":1,"m":[{"id","iv","c"}]}. c = AES-256-GCM (etiqueta al final) del texto {"app":"finanzas2027","nota":"lo que verá en pantalla","une":{...}}; iv de 12 bytes al azar; el id va como dato asociado; todo en base64url.
+    La llave son 32 bytes al azar en base64url (43 letras). La tiene la persona en su chat o en su respaldo: NUNCA la escribas en este repositorio. Deja solo los últimos 40 mensajes. Tarda cerca de un minuto en publicarse.
 Montos en pesos chilenos enteros, sin puntos. Fechas AAAA-MM-DD. Documentos:
 - ajustes      {saldo, saldoFecha, tope, tope2, tope2Mes(0-12), otros, sueldo, sueldoMes(4-12), socio(%), capital, gpv, ticket, fijoNeg, deuda, invertido, negMeta, factMeta, camino("negocio"|"trabajo"|""), topes:{categoría:monto}}
     saldo = plata total el día saldoFecha; tope = gasto máximo al mes y tope2 = el que rige desde el mes tope2Mes; otros = ingresos al mes mientras no trabaja;
@@ -604,7 +607,8 @@ function abreCodigo(texto) {
   const t0 = String(texto || '').replace(/\u00a0/g, ' '), a = t0.indexOf('{'), b = t0.lastIndexOf('}'); if (a < 0 || b <= a) return null;
   const t = t0.slice(a, b + 1), prueba = [t, t.replace(/[\u201c\u201d\u201e\u2033]/g, '"'), t.replace(/""/g, '"')]; let o = null; // el teclado del iPhone cambia las comillas y una planilla las duplica
   for (let i = 0; i < 3 && !o; i++) { try { o = JSON.parse(prueba[i]); } catch (e) { o = null; } }
-  const src = o && o.app === 'finanzas2027' ? o.datos || o.une : null; if (!src || typeof src !== 'object') return null;
+  if (!o || o.app !== 'finanzas2027') return null;
+  const llave = typeof o.llave === 'string' && /^[\w-]{43}$/.test(o.llave) ? o.llave : '', src = o.datos || o.une || (llave ? {} : null); if (!src || typeof src !== 'object') return null;
   const n = v => { const x = typeof v === 'number' ? v : aNumero(v); return isFinite(x) ? Math.round(x) : 0; }, tx = (v, l) => String(v == null ? '' : v).slice(0, l), docs = {};
   const pon = (doc, id, v) => { (docs[doc] = docs[doc] || {items: {}}).items[id] = v; };
   for (const k in src) {
@@ -635,12 +639,14 @@ function abreCodigo(texto) {
       }
     }
   }
-  return Object.keys(docs).length ? {todo: !!o.datos, docs} : null;
+  if (!Object.keys(docs).length && !llave) return null;
+  const r = {todo: !!o.datos, docs}; if (llave) r.llave = llave; if (o.nota) r.nota = tx(o.nota, 90); if (Array.isArray(o.buzon)) r.buzon = o.buzon.filter(x => typeof x === 'string').slice(-200);
+  return r;
 }
 function resumenCodigo(c) {
   const n = k => Object.keys((c.docs[k] || {items: {}}).items).filter(id => c.docs[k].items[id]).length, p = [];
   const di = (v, uno, mas) => { if (v) p.push(v === 1 ? '1 ' + uno : v + ' ' + mas); };
-  if (c.docs.ajustes) p.push('tus ajustes');
+  if (c.llave) p.push('la conexión con Claude'); if (c.docs.ajustes) p.push('tus ajustes');
   di(n('metas'), 'meta', 'metas'); di(n('planes'), 'plan con fecha', 'planes con fecha'); di(n('fijos'), 'cuenta que se repite', 'cuentas que se repiten'); di(n('negocio'), 'semana del negocio', 'semanas del negocio');
   di(suma(Object.keys(c.docs).filter(k => k.indexOf('mov-') === 0), n), 'movimiento', 'movimientos');
   return p.length > 1 ? p.slice(0, -1).join(', ') + ' y ' + p[p.length - 1] : p[0] || 'cambios';
@@ -681,6 +687,29 @@ const Store = (() => {
     iniciar(fn) { avisa = fn; docs = lee(LS, {}); addEventListener('storage', e => { if (e.key === LS) { docs = lee(LS, {}); avisa(); } }); avisa(); }
   };
 })();
+
+/* ===== Buzón: Claude deja cambios cifrados en buzon.json y la app los toma al abrirse. La llave está solo en este teléfono ===== */
+const LLAVE = 'finanzas2027-llave', VISTOS = 'finanzas2027-buzon';
+const deB64 = t => { const q = String(t).replace(/-/g, '+').replace(/_/g, '/'), s = atob(q + '==='.slice((q.length + 3) % 4)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+let buzonOcupado = false, buzonReloj = 0;
+async function revisaBuzon() {
+  const ll = lee(LLAVE, ''); if (!ll || buzonOcupado || S.hoja || !window.crypto || !crypto.subtle) return 0;
+  buzonOcupado = true; const hechos = [];
+  try {
+    const r = await fetch('buzon.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return 0;
+    const b = await r.json(), vistos = lee(VISTOS, []), nuevos = (b.m || []).filter(m => m && m.id && vistos.indexOf(m.id) < 0); if (!nuevos.length) return 0;
+    const k = await crypto.subtle.importKey('raw', deB64(ll), 'AES-GCM', false, ['decrypt']), L = [];
+    for (const m of nuevos) { try { L.push([m.id, abreCodigo(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: deB64(m.iv), additionalData: new TextEncoder().encode(m.id)}, k, deB64(m.c))))]); } catch (e) { /* no es para esta llave */ } }
+    if (S.hoja || !L.length) return 0; // está anotando algo: queda para la próxima vuelta
+    const antes = Store.vista();
+    for (const [id, c] of L) { vistos.push(id); if (c && !c.todo && Object.keys(c.docs).length) { Store.varios(Object.keys(c.docs).map(doc => ({doc, patch: c.docs[doc]}))); hechos.push(c.nota || resumenCodigo(c)); } }
+    graba(VISTOS, vistos.slice(-200));
+    if (hechos.length) { recalcula(); aviso(hechos.length === 1 ? 'Claude: ' + (S.oculto ? hechos[0].replace(/\$[\d.]+/g, '$•••') : hechos[0]) : `Claude hizo ${hechos.length} cambios`, () => { Store.reemplaza(antes); pinta(true); }, 12000); }
+  } catch (e) { /* sin señal: se intenta de nuevo */ } finally { buzonOcupado = false; }
+  return hechos.length;
+}
+/* Al volver a la app se revisa varias veces: un cambio recién pedido demora cerca de un minuto en llegar */
+function vigilaBuzon() { clearInterval(buzonReloj); if (!lee(LLAVE, '')) return; let n = 0; revisaBuzon(); buzonReloj = setInterval(() => { if (document.hidden || ++n > 12) { clearInterval(buzonReloj); return; } revisaBuzon(); }, 15000); }
 
 /* ===== Piezas ===== */
 const banda = ({c, izq, lab, big, texto, sub, p = 0, s = '', solo}) => `<header class="band" style="--c:var(--${c})"><div class="w"><div class="top">${izq}
@@ -968,7 +997,7 @@ const alCambiarAncho = () => { const m = $('#vista'); if (Math.abs(m.clientWidth
 if (window.ResizeObserver) new ResizeObserver(alCambiarAncho).observe($('#vista')); else addEventListener('resize', alCambiarAncho);
 
 let relojAviso;
-function aviso(t, undo) { const a = $('#aviso'); S.undo = undo || null; $('span', a).textContent = t; $('button', a).textContent = undo ? 'Deshacer' : ''; a.classList.add('on'); clearTimeout(relojAviso); relojAviso = setTimeout(() => a.classList.remove('on'), undo ? 6000 : 3500); }
+function aviso(t, undo, ms) { const a = $('#aviso'); S.undo = undo || null; $('span', a).textContent = t; $('button', a).textContent = undo ? 'Deshacer' : ''; a.classList.add('on'); clearTimeout(relojAviso); relojAviso = setTimeout(() => a.classList.remove('on'), ms || (undo ? 6000 : 3500)); }
 
 /* ===== Hojas ===== */
 let volver = null;
@@ -1037,7 +1066,8 @@ function hojaAjustes() {
 <h3>Negocio</h3><div class="dos"><label class="campo" for="aSocio"><span>Tu parte (%)</span><input class="caja" id="aSocio" inputmode="numeric" maxlength="3" value="${A.socio}"></label>${campo('aTicket', 'Precio de venta', A.ticket)}</div>${campo('aFact', 'Facturación que buscan al mes', A.factMeta)}${campo('aFijoN', 'Suscripciones del negocio al mes', A.fijoNeg, 'Shopify, apps y herramientas.')}<div class="dos">${campo('aInv', 'Costó partir', A.invertido, 'Entre todos')}${campo('aDeuda', 'Faltaba en enero', A.deuda, 'Para quedar en cero')}</div>${campo('aCapital', 'Máximo que pondrás de tu bolsillo', A.capital, 'Un freno: cuando llegues, la app te avisa.')}${campo('aNeg', 'Tu número para marzo', A.negMeta, `Déjalo vacío y la app lo calcula con tus metas: ${P(V.nCalc)} al mes.`)}
 <h3>Si buscas trabajo</h3><div class="dos">${campo('aSueldo', 'Sueldo líquido', A.sueldo)}${eligeMes('aMes', 'Primer sueldo', A.sueldoMes, ABRIL)}</div>
 <h3>Tus datos</h3><p class="mut ch">Viven solo en este teléfono. Guarda un respaldo cada domingo.</p><div class="op" style="margin-top:10px"><button type="button" data-a="respaldar">Guardar respaldo</button><button type="button" data-a="copiarRespaldo">Copiar respaldo</button><button type="button" data-a="excel">Para Excel</button><button type="button" data-a="pegar">Pegar un código</button></div>
-<label class="campo" for="aArch"><span>Cargar un respaldo guardado</span><small>Reemplaza lo que hay ahora.</small><input type="file" id="aArch" accept=".json,.txt,application/json,text/plain" style="margin-top:8px;width:100%"></label><button class="lnk rojo" type="button" data-a="borrarTodo" style="margin-top:18px">Borrar todos mis datos</button></div>`);
+<label class="campo" for="aArch"><span>Cargar un respaldo guardado</span><small>Reemplaza lo que hay ahora.</small><input type="file" id="aArch" accept=".json,.txt,application/json,text/plain" style="margin-top:8px;width:100%"></label>
+${lee(LLAVE, '') ? `<h3>Conexión con Claude</h3><p class="mut ch">Activa. Lo que le pidas en el chat llega solo al abrir la app.</p><div class="op" style="margin-top:10px"><button type="button" data-a="revisarBuzon">Revisar ahora</button><button type="button" data-a="desconectar">Desconectar</button></div>` : ''}<button class="lnk rojo" type="button" data-a="borrarTodo" style="margin-top:18px">Borrar todos mis datos</button></div>`);
 }
 const fijosHTML = () => V.fijos.map(f => `<div class="linea"><span>${esc(f.nombre)}<br><span class="mut ch" style="font-weight:400">${P(f.monto)}, el ${f.dia} de cada mes</span></span><button class="ib rojo" type="button" data-a="quitaFijo" data-id="${esc(f.id)}" aria-label="Quitar ${esc(f.nombre)}">${ico('borrar')}</button></div>`).join('');
 
@@ -1048,7 +1078,7 @@ const describe = x => `${x.t === 'g' ? '−' : '+'}${clp(x.m)} en ${x.n || x.c}`
 const nuevo = () => ({id: '', t: 'g', m: 0, c: '', n: '', d: V.hoy > FIN ? FIN : V.hoy, modo: 'tocar', txt: '', pre: null, auto: false});
 const pulsa = (sel, el) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b === el));
 const recalcula = () => { V = calcular(Store.vista(), hoyISO()); };
-const textoRespaldo = () => JSON.stringify({app: 'finanzas2027', fecha: new Date().toISOString(), datos: Store.vista()});
+const textoRespaldo = () => JSON.stringify(Object.assign({app: 'finanzas2027', fecha: new Date().toISOString()}, lee(LLAVE, '') ? {llave: lee(LLAVE, ''), buzon: lee(VISTOS, [])} : {}, {datos: Store.vista()}));
 const respaldado = () => graba('finanzas2027-respaldo', V.hoy);
 async function copia(t, ok) {
   try { await navigator.clipboard.writeText(t); aviso(ok); return true; }
@@ -1114,8 +1144,11 @@ const ACC = {
   planAtras() { const h = S.pl.h; quitaMov(h); cierra(); aviso('Quedó pendiente', () => guardaMov(h, h.id)); },
   borrarPlan() { const id = S.pl.id, x = Store.vista().planes.items[id]; Store.pone('planes', {items: {[id]: null}}); cierra(); aviso('Plan borrado', () => Store.pone('planes', {items: {[id]: x}})); },
   pegar() { hojaPegar(''); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { const c = $('#tCod'); if (c && !c.value && abreCodigo(t)) { c.value = t; S.cod = abreCodigo(t); $('#codR').innerHTML = codTxt(t); } }, () => {}); },
-  cargarCodigo() { const c = S.cod; if (!c) { aviso('Falta un código válido'); return; } const antes = Store.vista(), nuevoTodo = !V.listo; if (!lee('finanzas2027-respaldo', '')) respaldado();
-    if (c.todo) Store.reemplaza(c.docs); else Store.varios(Object.keys(c.docs).map(doc => ({doc, patch: c.docs[doc]}))); cierra(); recalcula(); if (nuevoTodo) S.tab = 'hoy'; S.dedo = false; pinta(true); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); aviso('Listo: ' + resumenCodigo(c), () => { Store.reemplaza(antes); pinta(true); }); },
+  cargarCodigo() { const c = S.cod; if (!c) { aviso('Falta un código válido'); return; } const antes = Store.vista(), llaveAntes = lee(LLAVE, ''), nuevoTodo = !V.listo; if (!lee('finanzas2027-respaldo', '')) respaldado();
+    if (c.llave) graba(LLAVE, c.llave); if (c.buzon) graba(VISTOS, lee(VISTOS, []).concat(c.buzon.filter(x => lee(VISTOS, []).indexOf(x) < 0)).slice(-200));
+    if (c.todo) Store.reemplaza(c.docs); else Store.varios(Object.keys(c.docs).map(doc => ({doc, patch: c.docs[doc]}))); cierra(); recalcula(); if (nuevoTodo) S.tab = 'hoy'; S.dedo = false; pinta(true); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); aviso('Listo: ' + resumenCodigo(c), () => { graba(LLAVE, llaveAntes); Store.reemplaza(antes); pinta(true); }); if (c.llave) setTimeout(vigilaBuzon, 4000); },
+  async revisarBuzon() { cierra(); if (!await revisaBuzon()) aviso('Nada nuevo por ahora'); },
+  desconectar() { const ll = lee(LLAVE, ''); graba(LLAVE, ''); clearInterval(buzonReloj); cierra(); aviso('Claude ya no puede cambiar tu app', () => { graba(LLAVE, ll); vigilaBuzon(); }); },
   copiar(b) { copia(mensaje(b.dataset.v), 'Copiado. Pégalo en el chat con Claude'); },
   guardarAjustes() {
     const n = i => aNumero($(i).value), topes = {}; $$('[data-tope]').forEach(i => { topes[i.dataset.tope] = aNumero(i.value); });
@@ -1128,7 +1161,7 @@ const ACC = {
   async copiarRespaldo() { if (await copia(textoRespaldo(), 'Respaldo copiado. Pégalo en una nota')) respaldado(); },
   excel() { const q = s => '"' + String(s).replace(/"/g, '""') + '"';
     manda('finanzas-2027.csv', '\ufeff' + ['Fecha;Tipo;Categoría;Nota;Monto'].concat(V.movs.slice().reverse().map(x => [x.d, x.t === 'g' ? 'Gasto' : x.t === 'i' ? 'Ingreso' : 'Ajuste', q(catDe(x)), q(x.n || ''), x.t === 'g' ? -x.m : x.m].join(';')), '', 'Semana desde;Ventas;Facturado;Entró;Producto;Anuncios;Otros;Ganancia', V.sems.map(x => [x.l, x.ventas, x.fact, x.entro, x.producto, x.ads, x.otros, x.u].join(';'))).join('\r\n'), 'text/csv'); },
-  borrarTodo(b) { if (b.dataset.si) { Store.reemplaza({}); cierra(); S.tab = 'hoy'; S.dedo = false; pinta(true); aviso('Datos borrados'); return; } b.dataset.si = 1; b.textContent = 'Toca de nuevo para borrar todo'; setTimeout(() => { if (b.isConnected) { delete b.dataset.si; b.textContent = 'Borrar todos mis datos'; } }, 5000); }
+  borrarTodo(b) { if (b.dataset.si) { graba(LLAVE, ''); Store.reemplaza({}); cierra(); S.tab = 'hoy'; S.dedo = false; pinta(true); aviso('Datos borrados'); return; } b.dataset.si = 1; b.textContent = 'Toca de nuevo para borrar todo'; setTimeout(() => { if (b.isConnected) { delete b.dataset.si; b.textContent = 'Borrar todos mis datos'; } }, 5000); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ACC[b.dataset.a]) ACC[b.dataset.a](b); });
 
@@ -1173,12 +1206,14 @@ const BORRADOR = 'finanzas2027-borrador';
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { const d = S.hoja === 'anotar' && S.d; graba(BORRADOR, d && (d.m || d.txt || d.n) ? {t: Date.now(), d, tab: S.tab} : null); return; }
   graba(BORRADOR, null); if (!S.hoja && V.hoy !== hoyISO()) pinta(); // quedó abierta de un día para otro
+  vigilaBuzon();
 });
 const b0 = lee(BORRADOR, null);
 if (b0 && VISTAS[b0.tab]) S.tab = b0.tab;
 Store.iniciar(() => pinta()); pinta(true);
 if (b0 && b0.d && V.listo && Date.now() - b0.t < 18e5) { S.d = Object.assign(nuevo(), b0.d); hojaAnotar(); }
 graba(BORRADOR, null);
+vigilaBuzon(); addEventListener('online', vigilaBuzon);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 })();
 </script>
