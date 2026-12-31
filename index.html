@@ -546,7 +546,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v74';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v75';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -797,7 +797,7 @@ const DAY_PLAN_NEW = {0:['fondo'],1:['piernaA'],2:['torsoA'],3:['carrera'],4:['t
 const DAY_OVERRIDE = {'2026-12-23':['bisagra']};   // último día del reto anterior
 /* ---------------- Plan 2027: calendario y reglas ---------------- */
 const PLAYA_DAYS = {'2026-12-25':['pl25'], '2026-12-26':['pl26'], '2026-12-27':['pl27']};
-const WEEK1_DAYS = {'2026-12-28':['w1torsoA'], '2026-12-29':['w1campo','w1piernaA'], '2026-12-30':['w1torsoB'], '2026-12-31':['w1piernaB','w1suave'], '2027-01-01':['w1ano'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
+const WEEK1_DAYS = {'2026-12-28':['w1torsoA'], '2026-12-29':['w1campo','w1piernaA'], '2026-12-30':['w1torsoB'], '2026-12-31':['w1piernaB'], '2027-01-01':['w1ano'], '2027-01-02':['calis27'], '2027-01-03':['desc27']};
 const PRE_DAYS = {0:['desc27'], 1:['torsoA27'], 2:['piernaA27','vel27'], 3:['calis27'], 4:['piernaB27','calidadPM'], 5:['torsoB27'], 6:['tirada27']};
 const SEM14_DAYS = {0:['dia21k'], 1:['s14Sq','cancha27'], 2:['cancha27'], 3:['s14Cal','clubCorto'], 4:['cancha27'], 5:['s14Act'], 6:['s14Sab']};
 function clubStart(){ const c = S.settings && S.settings.clubStart; return validDate(c) ? mondayOf(c) : CLUB_DEFAULT; }
@@ -876,7 +876,7 @@ const WEEK_NOTE = {
 };
 /* Carrera: km de la semana, tirada larga y calidad (lunes → plan). Se editan desde la pestaña Trote. */
 const RUN_PLAN = {
-  '2026-12-28':{km:7,  long:4, easy:20},
+  '2026-12-28':{km:4,  long:4, easy:0},
   '2027-01-04':{km:10, long:5},
   '2027-01-11':{km:12, long:6},
   '2027-01-18':{km:9,  long:5},
@@ -1721,7 +1721,7 @@ function runPlanCardHTML(){
     ${row('Trote suave', 'easy', rp.easy, 'min')}
     ${mon === PLAYA_MON ? '' : `<div class="field"><span class="label">Calidad (intermitente o tempo)</span>${seg('runq', rp.q, [['plan', 'Según el plan'], ['suave', 'Trote suave'], ['off', 'Sin calidad']])}${rp.q === 'plan' && QUAL_PLAN[wk] ? `<p class="muted sm">${esc(QNAME[QUAL_PLAN[wk][0]])}: ${esc(QUAL_PLAN[wk][1])}.</p>` : ''}</div>`}`;
   if (ph === 'club' && matchWeek(mon) && wk !== 13 && mon < RACE) h += '<p class="muted sm">Con partido, la calidad de carrera la hace la práctica del club. Sin partido o en la semana 13, el jueves en la mañana va el tempo.</p>';
-  if (mon === WEEK1) h += '<p class="muted sm">El trote suave va el jueves 31 y el continuo, el viernes 1 de enero.</p>';
+  if (mon === WEEK1) h += '<p class="muted sm">El único trote de esta semana va el viernes 1 de enero.</p>';
   if (rp.fixedLong && mon !== PLAYA_MON) h += `<p class="muted sm">${mon === '2027-03-29' ? 'La tirada de esta semana es el 21K del domingo 4 de abril.' : mon === '2027-02-15' ? 'El sábado de esta semana va el 5K de control en vez de la tirada.' : 'Esta semana no hay tirada larga.'}</p>`;
   if (mon >= clubStart() && mon < RACE) h += `<div class="field"><span class="label">Partido el sábado</span>${seg('nomatch', matchWeek(mon) ? 'si' : 'no', [['si', 'Sí hay partido'], ['no', 'No hay partido']])}<p class="muted sm">Sin partido, el sábado pasa a ser tirada larga.</p></div>`;
   if (ph === 'pre' || ph === 'club') h += `<p class="muted sm">${wk >= 2 && wk <= 4 ? 'Semanas 2 a 4: trota 4 min y camina 1 min. ' : ''}Si la rodilla duele 3 o más sobre 10 o amanece hinchada, no trotes: haz bici o elíptica el mismo tiempo.</p>`;
