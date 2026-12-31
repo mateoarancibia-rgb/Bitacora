@@ -211,6 +211,8 @@ textarea{padding:10px 12px;resize:vertical}
 .tick svg{width:24px;height:24px}
 .tick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .set-tools{display:flex;gap:4px;margin-left:30px}
+.wod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.wod li{display:flex;align-items:center;gap:10px;min-height:52px}.wod li>div{flex:1;min-width:0}.wod b{display:block;line-height:1.25}.wod small{display:block;color:var(--muted);font-size:13px;line-height:1.35}.wod-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:700;font-size:14px}.wod label{flex:none;display:flex;align-items:center;gap:6px;width:92px}.wod label .num{width:64px}
+.wod-r{display:flex;gap:8px;margin-top:14px}.wod-r .set{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0}.wod-r .tick{width:100%}.wod-r+.set-tools{margin-left:0}
 .hint{font-size:13.5px;color:var(--muted)}
 .hint b{color:var(--ink)}
 .rir{display:flex;flex-direction:column;gap:6px}
@@ -546,7 +548,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v76';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v77';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -592,8 +594,8 @@ const EX = {
   rdl:{name:'Peso muerto rumano',short:'Rumano',kind:'load',sets:4,reps:6,rir:1,start:110,step:2.5,rest:120,lift:true},
   hip:{name:'Hip thrust',short:'Hip thrust',kind:'load',sets:3,reps:8,rir:2,start:80,step:2.5,rest:90,lift:true,note:'1 s arriba.'},
   zanc:{name:'Zancada inversa',kind:'load',sets:3,reps:6,repsLabel:'6 por lado',start:20,step:2,rest:90,knee:true,note:'Carga total de las dos mancuernas.',sub:'split squat estático con apoyo'},
-  circ:{name:'Circuito fuerza-cardio',short:'Circuito',kind:'load',sets:3,reps:20,repsLabel:'20 s por ejercicio',repsUnit:'s',start:30,step:0,rest:30,knee:true,note:'Cada serie es una ronda: clean, power clean y push press, 20 s de cada uno y 30 s de pausa entre ejercicios. Anota el peso de la barra. Debe quedar liviana: si pierdes la técnica, para esa ronda antes de los 20 s.',sub:'20 s de push press, remo con barra y máquina de remo suave'},
-  curlVacia:{name:'Curl con barra sola',short:'Curl barra sola',kind:'load',sets:3,reps:12,start:20,step:0,rest:60,note:'Barra de 20 kg, sin balancear el torso.'},
+  circ:{name:'Circuito fuerza-cardio',short:'Circuito',kind:'wod',list:['f1','f2','f3'],sets:3,rest:30,knee:true,note:'20 s de cada ejercicio, 30 s de descanso y al siguiente. Los tres seguidos son una ronda.',sub:'cambia el clean por push press solo y los burpees por flexiones'},
+  circP:{name:'Circuito fuerza-cardio',short:'Circuito',kind:'wod',list:['p1','p2','p3'],sets:3,rest:30,note:'20 s de cada ejercicio, 30 s de descanso y al siguiente. Los tres seguidos son una ronda.',sub:'cambia los burpees por flexiones y los escaladores por plancha'},
   granjero:{name:'Paseo del granjero a una mano',kind:'load',sets:3,reps:20,repsLabel:'20 m por lado',repsUnit:'m',start:24,s27:28,step:0,rest:60,note:'Pesado, tronco recto.'},
   militar:{name:'Press militar estricto',short:'Militar',kind:'load',sets:4,reps:5,rir:1,start:50,step:1.25,rest:120,lift:true},
   supinas:{name:'Dominadas supinas con lastre',short:'Supinas +kg',kind:'added',sets:3,reps:6,repsLabel:'6–8',start:20,step:1.25,rest:90,note:'Lastre: mancuerna entre los pies o mochila con discos. Bajando en 3 s.'},
@@ -720,9 +722,9 @@ Object.assign(SESS, {
     items:['kneeBlock','rmSq','box','bulg','nordic','colgado','rod_gem3','cph2'],
     over:{kneeBlock:{name:'Calentamiento',label:'Rolleo 5 min y sentadilla 2×8 con la barra sola (ya vienes caliente de los tests).'},box:{sets:2,reps:5,repsLabel:null,pct:.70},bulg:{sets:2},nordic:{sets:2},colgado:{sets:2}}},
   w1suave:{name:'Trote suave',slot:'PM',time:'~20 min',pre:'Muy suave, para soltar las piernas después del peso muerto. Si la rodilla está cargada, camina.',items:['suave']},
-  w1piernaB:{name:'Pierna B: 1RM de peso muerto',slot:'AM',time:'~75 min',pre:'En la mañana, porque el 31 muchos gimnasios cierran temprano. Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust, el circuito que agregaste, granjero y curl.',
-    items:['kneeBlock','rmDl','rdl','hip','circ','granjero','curlVacia'],
-    over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2},granjero:{sets:2}}},
+  w1piernaB:{name:'Pierna B: 1RM de peso muerto',slot:'AM',time:'~75 min',pre:'En la mañana, porque el 31 muchos gimnasios cierran temprano. Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y el circuito fuerza-cardio que hiciste en vez del granjero.',
+    items:['kneeBlock','rmDl','rdl','hip','circ'],
+    over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2}}},
   w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa, sin pesas.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
   w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el miércoles para tener todos los RM antes del 1 de enero. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
     items:['calHom','militar','supinas','bancaP','remoM','rmFon','curlB','pallof'],
@@ -734,21 +736,20 @@ Object.assign(SESS, {
     items:['kneeBlock','pc','box','bulg','nordic','colgado','rod_gem3','cph2'],
     pairs:[{a:'rod_gem3',b:'cph2',note:'Gemelos de pie y Copenhagen, alternados.'}],
     over:{bulg:{note:'Carga total de las dos mancuernas. Hasta el paralelo y no más; si molesta, sentadilla a caja 3×8.'}}},
-  torsoA27:{name:'Torso A',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2…).',
-    items:['calHom','banca','dom_lastre','remo','vuelos','curlM','rueda'],
-    over:{dom_lastre:{sets:4,reps:4,repsLabel:null,s27:17.5,step:2.5},rueda:{sets:3}},
+  torsoA27:{name:'Torso A',time:'~60 min',pre:'Series mezcladas para que no pase de una hora: lo que tiene la misma letra se alterna (A1 con A2, B1 con B2). Se cierra con un circuito corto.',
+    items:['calHom','banca','dom_lastre','remo','vuelos','circP'],
+    over:{dom_lastre:{sets:4,reps:4,repsLabel:null,s27:17.5,step:2.5}},
     pairs:[
       {a:'banca',b:'dom_lastre',note:'Alterna una serie de banca con una de dominadas, y descansa.'},
       {a:'remo',b:'vuelos',note:'Alterna una serie de remo con una de vuelos, y descansa.'},
-      {a:'curlM',b:'rueda',note:'Alterna una serie de curl con una de rueda, y descansa.'},
     ]},
   calis27:{name:'Calistenia, bíceps y core',time:'~55 min',pre:'Dominadas y fondos livianos, con 3 repeticiones en reserva; después, el bloque de brazos y core de la semana.',
     items:['calHom','domBW','fonBW','hs5','curlInc','triOver','curlPred','rueda8','stepup','movHip'],
     pairs:[{a:'domBW',b:'fonBW',note:'Alterna una serie de dominadas con una de fondos, y descansa.'},{a:'curlInc',b:'triOver',note:'Alterna una serie de curl inclinado con una de tríceps, y descansa.'},{a:'curlPred',b:'rueda8',note:'Alterna una serie de curl predicador con una de rueda, y descansa.'}]},
   calidad27:{name:'Calidad de carrera',slot:'AM',time:'~40 min',pre:'10 min de trote suave antes y 5 min después. Al aire libre, en pasto o tierra.',items:d => [qKey(d)]},
-  piernaB27:{name:'Pierna B',slot:'AM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque, rápido y sin llegar al límite. El circuito fuerza-cardio va casi al final y reemplaza las series de push press.',
-    items:['kneeBlock','snatch','dl','rdl','hip','circ','granjero'],
-    over:{rdl:{sets:3,reps:6,s27:100}}},
+  piernaB27:{name:'Pierna B',slot:'AM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite. Se cierra con el circuito fuerza-cardio, que reemplaza el granjero suelto.',
+    items:['kneeBlock','snatch','pp','dl','rdl','hip','circ'],
+    over:{pp:{sets:3},rdl:{sets:3,reps:6,s27:100}}},
   torsoB27:{name:'Torso B',time:'~60 min',pre:'Series mezcladas, como en el Torso A. La última serie de fondos y de curl puede ir al fallo.',
     items:['calHom','militar','supinas','bancaP','remoM','fondos','curlB','pallof'],
     over:{militar:{s27:45},supinas:{sets:3,reps:7,repsLabel:'6–8',s27:15}},
@@ -766,7 +767,7 @@ Object.assign(SESS, {
     over:{bulg:{sets:2},nordic:{sets:2,reps:5,repsLabel:'5'},colgado:{sets:2}}},
   cancha27:{name:'Práctica de club',slot:'Noche',time:'20:00–22:00',pre:'Sin pesas. El lunes es de habilidades; martes y jueves, cancha.',items:['cancha']},
   clubSup:{name:'Gimnasio: tren superior y potencia',slot:'PM',time:'~60 min',pre:'Las mismas cargas que en pretemporada, con una serie menos por ejercicio: mantener la fuerza pide intensidad, no volumen.',
-    items:['calHom','banca','dom_lastre','fondos','remo','pp','curlM'],
+    items:d => ['calHom','banca','dom_lastre','fondos','remo'].concat(phaseOf(d) === 'sem14' ? ['pp','curlM'] : ['circ']),
     over:{dom_lastre:{sets:3,reps:4,repsLabel:null,step:2.5},fondos:{sets:3},remo:{sets:2},pp:{sets:3},curlM:{sets:2}},
     pairs:[
       {a:'banca',b:'dom_lastre',note:'Alterna una serie de banca con una de dominadas, y descansa.'},
@@ -1277,6 +1278,48 @@ function suggest(k, date, sk){
   if (ex.knee && kneeAlert(date)) return {kg: top, why: 'rodilla en amarillo o rojo esta semana: repite'};
   return {kg: round4(top + ex.step), why: `+${fmt(ex.step)} kg: la última vez saliste completa${ex.rir != null ? ` con RIR ${ex.rir} o más` : ''}`};
 }
+/* Circuitos fuerza-cardio: tres ejercicios seguidos = una ronda */
+const WX = {
+  cpp:{n:'Clean + push press', kg:30, t:'seguidos, como un solo movimiento'},
+  gra:{n:'Paseo del granjero', kg:28, t:'tronco recto, sin inclinarte'},
+  cur:{n:'Curl de bíceps con barra', kg:20, t:'sin balancear el torso'},
+  cue:{n:'Remo al cuello con barra', kg:20, t:'agarre ancho y codos hasta la altura del hombro, no más'},
+  bur:{n:'Burpees sin salto', t:'pecho al suelo y arriba, como al levantarte de un tackle'},
+  fle:{n:'Flexiones', t:'cuerpo recto; si no alcanzas, con las manos en un banco'},
+  abd:{n:'Abdominales', t:'controlados, sin tirar del cuello'},
+  toq:{n:'Plancha con toque de hombros', t:'sin mover la cadera'},
+  esc:{n:'Escaladores', t:'manos bajo los hombros, ritmo parejo'},
+};
+const CIRCS = {
+  f1:{n:'Fuerza 1', x:['cpp','gra','cur']}, f2:{n:'Fuerza 2', x:['cpp','bur','gra']}, f3:{n:'Fuerza 3', x:['cpp','cue','toq']},
+  p1:{n:'Cuerpo 1', x:['bur','fle','abd']}, p2:{n:'Cuerpo 2', x:['cue','cur','esc']}, p3:{n:'Cuerpo 3', x:['fle','cur','toq']},
+};
+const wodV = (k, it, date) => (it && CIRCS[it.v]) ? it.v : EX[k].list[Math.max(0, planWeek(date) - 2) % 3];
+const wodSec = date => phaseOf(date) === 'pre' && planWeek(date) >= 9 ? 30 : 20;
+function wodKg(x, it, date){
+  if (WX[x].kg == null) return null;
+  if (it && it.w && it.w[x] !== undefined) return it.w[x];
+  if (x === 'cpp' && it && !it.w && it.sets && it.sets[0] && it.sets[0].kg != null) return it.sets[0].kg;
+  const h = history('circ', date).concat(history('circP', date)).filter(e => e.it.w && e.it.w[x] != null).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return h ? h.it.w[x] : WX[x].kg;
+}
+function wodFix(k, it, date){       // deja guardado qué circuito fue y con qué pesos
+  const v = wodV(k, it, date), w = Object.assign({}, it.w);
+  CIRCS[v].x.forEach(x => { if (WX[x].kg != null) w[x] = wodKg(x, it, date); });
+  it.v = v; it.w = w;
+}
+function wodHTML(k, it, date){
+  const v = wodV(k, it, date), sec = wodSec(date);
+  let h = `<div class="seg wod-seg" role="radiogroup" aria-label="Circuito">${EX[k].list.map(c => `<button type="button" role="radio" aria-checked="${c === v}" data-act="wodv" data-v="${c}">${esc(CIRCS[c].n)}</button>`).join('')}</div><ol class="wod">`;
+  CIRCS[v].x.forEach((x, i) => { const e = WX[x];
+    h += `<li><span class="wod-n">${i + 1}</span><div><b>${esc(e.n)}</b><small>${sec} s · ${esc(e.t)}</small></div>${e.kg != null ? `<label><input class="num" id="wod-${k}-${x}" inputmode="decimal" autocomplete="off" data-w="${x}" value="${esc(inp(wodKg(x, it, date)))}" aria-label="${esc(e.n)}, kg"><span>kg</span></label>` : ''}</li>`; });
+  h += '</ol><div class="wod-r">' + it.sets.map((st, i) => `<div class="set" data-i="${i}"><span>Ronda ${i + 1}</span><button class="tick" type="button" data-act="tick" aria-pressed="${!!st.done}" aria-label="Ronda ${i + 1} hecha">${ICON.check}</button></div>`).join('') + '</div>';
+  return h + `<div class="set-tools"><button class="btn ghost sm" type="button" data-act="addset">+ Ronda</button>${it.sets.length > 1 ? '<button class="btn ghost sm" type="button" data-act="delset">− Ronda</button>' : ''}</div>`;
+}
+function wodSummary(it){
+  const n = it.sets.filter(x => x.done).length, c = CIRCS[it.v];
+  return `${n} ${n === 1 ? 'ronda' : 'rondas'}` + (c ? ` de ${c.x.map(x => WX[x].n + (it.w && it.w[x] != null ? ` ${fmt(it.w[x])} kg` : '')).join(', ')}` : '');
+}
 function newSession(date, sk){
   const t = SESS[sk]; const items = {};
   keysFor(date, sk).forEach(k => { items[k] = defaultItem(k, date, sk); });
@@ -1292,6 +1335,7 @@ function defaultItem(k, date, sk){
     if (ex.mini) sets.push({kg: ex.mini.kg, reps: ex.mini.reps, done:false});
     return ex.planKg != null ? {sets, rir:null, plan:ex.planKg} : {sets, rir:null};
   }
+  if (ex.kind === 'wod') return {sets: Array.from({length:n}, () => ({done:false}))};
   if (ex.kind === 'reps') return {sets: Array.from({length:n}, () => ({reps: ex.reps, done:false}))};
   if (ex.kind === 'height') { const h = history(k, date); const cm = h.length ? (h[0].it.sets.find(x => x.done && x.cm != null) || {}).cm ?? null : null; return {sets: Array.from({length:n}, () => ({cm, reps: ex.reps, done:false}))}; }
   if (ex.kind === 'leftright') { const h = history(k, date); const l = h.length ? h[0].it : null; return {op:{kg: l && l.op ? l.op.kg : null, reps: ex.reps}, sana:{kg: l && l.sana ? l.sana.kg : null, reps: ex.reps}, done:false}; }
@@ -1310,6 +1354,7 @@ function prescription(k, date, sk){
     return (w >= 2 && w <= 3) ? '35–40 min · si vienes en verde, 20–25 de ellos en trote suave' : '35–40 min en zona suave';
   }
   if (ex.kind === 'check' || ex.kind === 'test') return ex.label;
+  if (ex.kind === 'wod') return `${ex.sets} rondas · ${wodSec(date)} s por ejercicio, 30 s de pausa`;
   if (ex.kind === 'count') return `${countTarget(ex, clampWk(weekOf(date)))} ${ex.unit}`;
   if (ex.kind === 'leftright') return `${ex.sets}×${ex.repsLabel || ex.reps} por pierna`;
   const lab = ex.repsLabel || ex.reps;
@@ -1338,6 +1383,7 @@ function symmetry(it){ if (!it || !it.op || !it.sana) return null; const a = e1r
 function setsSummary(it, ex){
   const done = (it.sets || []).filter(s => s.done);
   if (!done.length) return 'sin series';
+  if (ex.kind === 'wod') return wodSummary(it);
   const rir = it.rir != null ? ` · RIR ${it.rir === 4 ? '4+' : it.rir}` : '';
   if (ex.kind === 'reps') return `${done.map(s => s.reps).join(' · ')} ${ex.repsUnit || 'reps'}${rir}`;
   const f = ex.kind === 'height' ? 'cm' : 'kg';
@@ -1533,7 +1579,8 @@ function exHTML(k, it, date, L, sk){
   const ex = exFor(k, date, sk) || EX[k]; const wk = weekOf(date); const tg = sk ? pairTag(sk, k) : '';
   const skip = L === 'rojo' && ex.knee;
   let body = '';
-  if (it.sets) body = setsHTML(k, it, ex) + (ex.rir != null ? rirHTML(k, it) : '') + hintHTML(k, date, sk) + rmBtnHTML(k, it, ex);
+  if (ex.kind === 'wod') body = wodHTML(k, it, date);
+  else if (it.sets) body = setsHTML(k, it, ex) + (ex.rir != null ? rirHTML(k, it) : '') + hintHTML(k, date, sk) + rmBtnHTML(k, it, ex);
   else if (ex.kind === 'leftright') body = lrHTML(k, it);
   else if (ex.kind === 'count') body = `<div class="count"><button class="btn icon" type="button" data-act="cnt" data-d="-1" aria-label="Una menos">−</button><output><b>${it.count || 0}</b>de ${countTarget(ex, clampWk(wk))}</output><button class="btn icon" type="button" data-act="cnt" data-d="1" aria-label="Una más">+</button></div>`;
   else if (ex.kind === 'check') body = checkBtn('check', it.done) + (ex.log ? `<button class="btn ghost sm" type="button" data-act="logcardio" data-type="${ex.log}">Registrar minutos y esfuerzo</button>` : '');
@@ -2346,7 +2393,8 @@ function onClick(e){
     }
     case 'appupdate': checkUpdate(true); break;
     case 'slot': flushAll(); S.sessIdx = Number(b.dataset.i); render(); break;
-    case 'tick': { const c = exContext(b); if (!c || c.i < 0) return; const st = c.it.sets[c.i]; st.done = !st.done; if (st.done) { const r = restAfter(c.sk, c.k, c.ex); if (r) startRest(r); else stopRest(); } markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} .set[data-i="${c.i}"] [data-act="tick"]`); break; }
+    case 'tick': { const c = exContext(b); if (!c || c.i < 0) return; if (c.ex.kind === 'wod') wodFix(c.k, c.it, S.date); const st = c.it.sets[c.i]; st.done = !st.done; if (st.done) { const r = restAfter(c.sk, c.k, c.ex); if (r) startRest(r); else stopRest(); } markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} .set[data-i="${c.i}"] [data-act="tick"]`); break; }
+    case 'wodv': { const c = exContext(b); if (!c) return; wodFix(c.k, c.it, S.date); c.it.v = b.dataset.v; wodFix(c.k, c.it, S.date); markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} [data-act="wodv"][data-v="${b.dataset.v}"]`); break; }
     case 'addset': { const c = exContext(b); if (!c) return; const last = c.it.sets[c.it.sets.length - 1] || {}; c.it.sets.push(Object.assign({}, last, {done:false})); markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} [data-act="addset"]`); break; }
     case 'delset': { const c = exContext(b); if (!c || c.it.sets.length < 2) return; c.it.sets.pop(); markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} [data-act="addset"]`); break; }
     case 'rir': { const c = exContext(b); if (!c) return; const v = Number(b.dataset.v); c.it.rir = c.it.rir === v ? null : v; markDirty(sessionId(S.date, c.sk)); refreshEx(c, `#ex-${c.k} [data-act="rir"][data-v="${v}"]`); break; }
@@ -2491,6 +2539,7 @@ function onInput(e){
   if (t.matches('[data-na]')) { const v = num(t.value); S.nutriAdd = S.nutriAdd || {}; S.nutriAdd[t.dataset.na] = (v != null && v >= 0 && v <= 3000) ? v : null; return; }
   if (t.matches('[data-nu]')) { S.nutriEdit = S.date; const f = t.dataset.nu, raw = t.value.trim(), v = num(raw); if (raw === '') setBody(S.date, {[f]:null}, 900); else if (v != null && v >= 0 && v <= 5000) setBody(S.date, {[f]:Math.round(v)}, 900); return; }
   if (t.matches('[data-ti]')) { const test = t.dataset.test; if (!S.tin || S.tin.test !== test) S.tin = {test, value:null, a:null, b:null, txt:''}; const f = t.dataset.ti; S.tin[f] = f === 'txt' ? t.value : num(t.value); return; }
+  if (t.matches('.wod input[data-w]')) { const c = exContext(t); if (!c) return; wodFix(c.k, c.it, S.date); c.it.w[t.dataset.w] = num(t.value); markDirty(sessionId(S.date, c.sk)); return; }
   if (t.matches('.set input[data-f]')) {
     const c = exContext(t); if (!c || c.i < 0) return;
     const f = t.dataset.f, v = num(t.value);
