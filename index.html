@@ -484,6 +484,10 @@ header.top::after{background:linear-gradient(90deg,#4f86ff,#a06bf5 25%,#f46ba4 5
 .hab-box .btn,.hab-box input.num{background:var(--surface);color:var(--accent);font-weight:700}
 .hab-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hab-btns.five{grid-template-columns:repeat(5,minmax(0,1fr))}.hab-btns .btn{padding:0;min-width:0}
 .hab-box .btn[aria-pressed="true"]{background:var(--grad);color:#fff}
+.sup-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sup-list .btn{justify-content:flex-start;gap:9px;padding:8px 11px;min-width:0;text-align:left;line-height:1.15;font-size:15px}
+.sup-list .btn i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;opacity:.5}.sup-list svg{flex:none;width:18px;height:18px}
+.hab-box input.text{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -542,7 +546,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v73';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v74';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -1761,13 +1765,24 @@ function setHab(d, patch){
   if (Object.keys(r).length) all[d] = r; else delete all[d];
   put('settings', 'main', Object.assign({}, S.settings, {hab:all}));
 }
+/* Suplementos: lista editable en settings.supList; lo tomado cada día en settings.hab[fecha].sp = {id: 1} */
+const SUPS = [['creatina','Creatina'],['omega','Omega 3'],['magnesio','Magnesio'],['maca','Maca negra'],['melena','Melena de león']];
+const supList = () => Array.isArray(S.settings.supList) ? S.settings.supList : SUPS;
+const supTaken = d => { const sp = habRec(d).sp || {}; return supList().filter(([id]) => sp[id]); };
+function supHTML(d){
+  const l = supList(), n = supTaken(d).length, sp = habRec(d).sp || {};
+  let h = `<div class="hab-box" data-k="green"><div class="row between"><b>Suplementos</b><span><b>${n}</b> de ${l.length}</span></div><div class="sup-list">${l.map(([id, name]) => `<button class="btn" type="button" data-act="sup" data-date="${d}" data-v="${esc(id)}" aria-pressed="${!!sp[id]}">${sp[id] ? ICON.check : '<i></i>'}<span>${esc(name)}</span></button>`).join('')}</div>`;
+  if (l.length > 1 && n < l.length) h += `<button class="btn" type="button" data-act="supall" data-date="${d}">Marcar todos</button>`;
+  h += `<details class="guide" id="supEdit"${S.supOpen ? ' open' : ''}><summary>Editar lista</summary><div class="stack-sm" style="margin-top:10px">${l.map(([id, name]) => `<div class="row between"><span>${esc(name)}</span><button class="btn sm" type="button" data-act="supdel" data-v="${esc(id)}" aria-label="Quitar ${esc(name)}">Quitar</button></div>`).join('')}<div class="field"><label class="label" for="supNew">Agregar otro</label><input class="text" id="supNew" type="text" maxlength="30" autocomplete="off" placeholder="Nombre"></div><button class="btn" type="button" data-act="supadd">Agregar</button></div></details>`;
+  return h + '</div>';
+}
 function diaHabHTML(){
   const t = todayISO(), d = S.date > t ? t : S.date; if (d < START) return '';
   const r = habRec(d), w = r.w || 0, p = r.s || 0;
   return `<div class="card pad stack" id="diaHab"><div class="row between"><h2 class="h">${d === t ? 'Hoy' : esc(shortDay(d))}</h2><div class="row"><button class="btn icon" type="button" data-act="habday" data-v="${addDays(d, -1)}" aria-label="Día anterior"${d <= START ? ' disabled' : ''}>${ICON.left}</button><button class="btn icon" type="button" data-act="habday" data-v="${addDays(d, 1)}" aria-label="Día siguiente"${d >= t ? ' disabled' : ''}>${ICON.right}</button></div></div>
     <div class="hab-box" data-k="blue"><div class="row between"><b>Agua</b><span><b>${fmt(w)}</b> de ${fmt(WATER_GOAL)} L</span></div><div class="nu-bar"><i style="width:${Math.min(100, Math.round(w / WATER_GOAL * 100))}%"></i></div><div class="hab-btns">${[[-.25, '−250'], [.25, '+250'], [.5, '+500'], [1, '+1 L']].map(([v, l]) => `<button class="btn" type="button" data-act="water" data-date="${d}" data-v="${v}" aria-label="${v < 0 ? 'Restar' : 'Sumar'} ${Math.abs(v) * 1000} mililitros">${l}</button>`).join('')}</div></div>
     <div class="hab-box" data-k="pink"><div class="row between"><label for="habSteps"><b>Pasos</b></label><span>meta ${kc(STEP_GOAL)}</span></div><input class="num" id="habSteps" data-date="${d}" inputmode="numeric" autocomplete="off" value="${p || ''}" placeholder="0"><div class="nu-bar"><i style="width:${Math.min(100, Math.round(p / STEP_GOAL * 100))}%"></i></div></div>
-    <div class="hab-box" data-k="violet"><div class="row between"><b>Energía</b><span>${r.e ? ENERGY[r.e - 1] : '1 baja · 5 alta'}</span></div><div class="hab-btns five">${[1, 2, 3, 4, 5].map(v => `<button class="btn" type="button" data-act="energy" data-date="${d}" data-v="${v}" aria-pressed="${r.e === v}" aria-label="Energía ${v}: ${ENERGY[v - 1]}">${v}</button>`).join('')}</div></div></div>`;
+    <div class="hab-box" data-k="violet"><div class="row between"><b>Energía</b><span>${r.e ? ENERGY[r.e - 1] : '1 baja · 5 alta'}</span></div><div class="hab-btns five">${[1, 2, 3, 4, 5].map(v => `<button class="btn" type="button" data-act="energy" data-date="${d}" data-v="${v}" aria-pressed="${r.e === v}" aria-label="Energía ${v}: ${ENERGY[v - 1]}">${v}</button>`).join('')}</div></div>${supHTML(d)}</div>`;
 }
 function habitosHTML(mon){
   const t = todayISO(), days = weekDays(mon), n = days.filter(fastOk).length, st = fastStreak();
@@ -1777,12 +1792,13 @@ function habitosHTML(mon){
     ['Sueño', d => { const v = (bodyRec(d) || {}).sleep; return v == null ? '' : v >= SLEEP_GOAL ? 'ok' : 'half'; }],
     ['Agua', d => { const v = habRec(d).w; return !v ? '' : v >= WATER_GOAL ? 'ok' : 'half'; }],
     ['Pasos', d => { const v = habRec(d).s; return !v ? '' : v >= STEP_GOAL ? 'ok' : 'half'; }],
-    ['Energía', d => { const v = habRec(d).e; return !v ? '' : v >= 4 ? 'ok' : 'half'; }]];
+    ['Energía', d => { const v = habRec(d).e; return !v ? '' : v >= 4 ? 'ok' : 'half'; }],
+    ['Suplementos', d => { const v = supTaken(d).length; return !v ? '' : v >= supList().length ? 'ok' : 'half'; }]];
   const W = {ok:'cumplido', half:'a medias', rest:'descanso', '':'sin datos'};
   let h = `<div class="card pad stack" id="habitos"><div class="row between"><h2 class="h">Ayuno de 16 h</h2><b class="hab-n">${n}<small> de 7</small></b></div>`;
   h += `<p class="muted sm">${n === 7 ? '¡Semana completa!' : st > 1 ? `Racha de ${st} días seguidos.` : 'Toca el día en que cumpliste, comiendo entre 13:00 y 21:00.'}</p>`;
   h += `<div class="hab-days">${days.map((d, i) => `<button type="button" class="hab-d${d === t ? ' now' : ''}" data-act="fast" data-date="${d}" aria-pressed="${fastOk(d)}"${d > t || d < START ? ' disabled' : ''} aria-label="Ayuno del ${esc(dayLabel(d))}"><small>${'LMMJVSD'[i]}</small><span>${fastOk(d) ? ICON.check : parse(d).getDate()}</span></button>`).join('')}</div>`;
-  h += `<div class="hab-grid">${HAB.map(([name, f], i) => `<div class="hab-row" data-k="${['green','orange','teal','blue','pink','violet'][i]}"><span>${name}</span><div>${days.map(d => { const v = d > t || d < START ? '' : f(d); return `<i class="${v}" role="img" aria-label="${name}, ${esc(shortDay(d))}: ${W[v]}"></i>`; }).join('')}</div></div>`).join('')}</div>`;
+  h += `<div class="hab-grid">${HAB.map(([name, f], i) => `<div class="hab-row" data-k="${['green','orange','teal','blue','pink','violet','green'][i]}"><span>${name}</span><div>${days.map(d => { const v = d > t || d < START ? '' : f(d); return `<i class="${v}" role="img" aria-label="${name}, ${esc(shortDay(d))}: ${W[v]}"></i>`; }).join('')}</div></div>`).join('')}</div>`;
   return h + '<p class="muted sm">Se llenan solos con lo que anotas. Lleno: cumplido (en energía, 4 o 5). Con borde: a medias. Raya: descanso.</p></div>';
 }
 function dropCardHTML(mon){
@@ -2111,6 +2127,7 @@ function weekSummary(date){
     if (w.length) L.push(`Agua: ${fmt(round1(avg(w)))} L de promedio (${w.length} ${w.length === 1 ? 'día' : 'días'})`);
     if (st.length) L.push(`Pasos: ${kc(avg(st))} de promedio (${st.length} ${st.length === 1 ? 'día' : 'días'})`);
     if (en.length) L.push(`Energía: ${fmt(round1(avg(en)))} de 5 (${en.length} ${en.length === 1 ? 'día' : 'días'})`); }
+  { const c = supList().map(([id, name]) => [name, weekDays(mon).filter(d => (habRec(d).sp || {})[id]).length]); if (c.some(x => x[1])) L.push('Suplementos (días de 7): ' + c.map(x => `${x[0]} ${x[1]}`).join(' · ')); }
   if (dropWeek(mon)) L.push(`Drop: ${fmt(dropWeek(mon))} h${mon >= DROP_START ? ` de ${fmt(dropGoal())} h` : ''}`);
   const ss = allSessions().filter(s => s.date >= mon && s.date <= sun && sessionHasData(s)).sort((a, b) => a.date.localeCompare(b.date));
   L.push(`Sesiones con registros: ${ss.length}`);
@@ -2287,6 +2304,15 @@ function onClick(e){
     case 'drop': setDrop(mondayOf(S.date), dropWeek(mondayOf(S.date)) + Number(b.dataset.v)); render(); break;
     case 'habday': changeDate(b.dataset.v); break;
     case 'water': { const d = b.dataset.date; setHab(d, {w:Math.max(0, Math.min(10, Math.round(((habRec(d).w || 0) + Number(b.dataset.v)) * 100) / 100))}); render(); break; }
+    case 'sup': { const d = b.dataset.date, sp = Object.assign({}, habRec(d).sp), id = b.dataset.v; if (sp[id]) delete sp[id]; else sp[id] = 1; setHab(d, {sp:Object.keys(sp).length ? sp : null}); render(); break; }
+    case 'supall': { const sp = Object.assign({}, habRec(b.dataset.date).sp); supList().forEach(([id]) => { sp[id] = 1; }); setHab(b.dataset.date, {sp}); toast('Suplementos del día listos'); render(); break; }
+    case 'supdel': put('settings', 'main', Object.assign({}, S.settings, {supList:supList().filter(([id]) => id !== b.dataset.v)})); render(); break;
+    case 'supadd': {
+      const name = ($('#supNew').value || '').trim(); if (!name) { toast('Escribe el nombre del suplemento.'); return; }
+      if (supList().some(x => x[1].toLowerCase() === name.toLowerCase())) { toast('Ese ya está en tu lista.'); return; }
+      const old = SUPS.find(x => x[1].toLowerCase() === name.toLowerCase());
+      put('settings', 'main', Object.assign({}, S.settings, {supList:supList().concat([old || ['s' + Date.now(), name]])})); toast(`${name} agregado`); render(); break;
+    }
     case 'energy': { const d = b.dataset.date, v = Number(b.dataset.v); setHab(d, {e:habRec(d).e === v ? null : v}); render(); break; }
     case 'fast': {
       const d = b.dataset.date; if (!validDate(d) || d > todayISO() || d < START) return;
@@ -2564,7 +2590,7 @@ window.addEventListener('scroll', hideTip, {passive:true});
 app.addEventListener('click', onClick);
 app.addEventListener('input', onInput);
 app.addEventListener('change', onChange);
-app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; if (e.target.id === 'nuMore') S.nuOpen = e.target.open; }, true);
+app.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tform')) S.tdOpen = e.target.open; if (e.target.id === 'swapCard') S.swapOpen = e.target.open; if (e.target.id === 'nuMore') S.nuOpen = e.target.open; if (e.target.id === 'supEdit') S.supOpen = e.target.open; }, true);
 app.addEventListener('click', e => { const lbl = e.target.closest('.datebtn'); if (!lbl) return; const i = lbl.querySelector('input'); try { if (i && i.showPicker) i.showPicker(); } catch (err) {} });
 window.addEventListener('hashchange', () => {
   flushAll(); pruneDrafts();
