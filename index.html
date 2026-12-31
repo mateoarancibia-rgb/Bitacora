@@ -546,7 +546,7 @@ const DELOAD = [];
 const isDeload = wk => DELOAD.includes(wk);
 const BW_DEFAULT = 72;
 /* Plan 2027 */
-const APP_V = 'v75';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
+const APP_V = 'v76';                  // la misma versión que sw.js: así la app sabe si hay una más nueva
 const PLAN_START = '2026-12-28';      // lunes de la semana 1
 const PLAYA_MON = '2026-12-21';
 const PLAN_END = '2027-12-31';
@@ -592,7 +592,9 @@ const EX = {
   rdl:{name:'Peso muerto rumano',short:'Rumano',kind:'load',sets:4,reps:6,rir:1,start:110,step:2.5,rest:120,lift:true},
   hip:{name:'Hip thrust',short:'Hip thrust',kind:'load',sets:3,reps:8,rir:2,start:80,step:2.5,rest:90,lift:true,note:'1 s arriba.'},
   zanc:{name:'Zancada inversa',kind:'load',sets:3,reps:6,repsLabel:'6 por lado',start:20,step:2,rest:90,knee:true,note:'Carga total de las dos mancuernas.',sub:'split squat estático con apoyo'},
-  granjero:{name:'Paseo del granjero a una mano',kind:'load',sets:3,reps:20,repsLabel:'20 m por lado',repsUnit:'m',start:24,step:0,rest:60,note:'Pesado, tronco recto.'},
+  circ:{name:'Circuito fuerza-cardio',short:'Circuito',kind:'load',sets:3,reps:20,repsLabel:'20 s por ejercicio',repsUnit:'s',start:30,step:0,rest:30,knee:true,note:'Cada serie es una ronda: clean, power clean y push press, 20 s de cada uno y 30 s de pausa entre ejercicios. Anota el peso de la barra. Debe quedar liviana: si pierdes la técnica, para esa ronda antes de los 20 s.',sub:'20 s de push press, remo con barra y máquina de remo suave'},
+  curlVacia:{name:'Curl con barra sola',short:'Curl barra sola',kind:'load',sets:3,reps:12,start:20,step:0,rest:60,note:'Barra de 20 kg, sin balancear el torso.'},
+  granjero:{name:'Paseo del granjero a una mano',kind:'load',sets:3,reps:20,repsLabel:'20 m por lado',repsUnit:'m',start:24,s27:28,step:0,rest:60,note:'Pesado, tronco recto.'},
   militar:{name:'Press militar estricto',short:'Militar',kind:'load',sets:4,reps:5,rir:1,start:50,step:1.25,rest:120,lift:true},
   supinas:{name:'Dominadas supinas con lastre',short:'Supinas +kg',kind:'added',sets:3,reps:6,repsLabel:'6–8',start:20,step:1.25,rest:90,note:'Lastre: mancuerna entre los pies o mochila con discos. Bajando en 3 s.'},
   fondos:{name:'Fondos lastrados',short:'Fondos +kg',kind:'added',sets:4,reps:5,repsLabel:'5–6',rir:1,start:20,step:2.5,rest:120,lift:true,note:'Mancuerna entre las rodillas o mochila con discos.'},
@@ -718,8 +720,8 @@ Object.assign(SESS, {
     items:['kneeBlock','rmSq','box','bulg','nordic','colgado','rod_gem3','cph2'],
     over:{kneeBlock:{name:'Calentamiento',label:'Rolleo 5 min y sentadilla 2×8 con la barra sola (ya vienes caliente de los tests).'},box:{sets:2,reps:5,repsLabel:null,pct:.70},bulg:{sets:2},nordic:{sets:2},colgado:{sets:2}}},
   w1suave:{name:'Trote suave',slot:'PM',time:'~20 min',pre:'Muy suave, para soltar las piernas después del peso muerto. Si la rodilla está cargada, camina.',items:['suave']},
-  w1piernaB:{name:'Pierna B: 1RM de peso muerto',slot:'AM',time:'~75 min',pre:'En la mañana, porque el 31 muchos gimnasios cierran temprano. Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust y granjero con una serie menos.',
-    items:['kneeBlock','rmDl','rdl','hip','granjero'],
+  w1piernaB:{name:'Pierna B: 1RM de peso muerto',slot:'AM',time:'~75 min',pre:'En la mañana, porque el 31 muchos gimnasios cierran temprano. Bloque de rodilla, rampa y hasta 3 intentos; después rumano, hip thrust, el circuito que agregaste, granjero y curl.',
+    items:['kneeBlock','rmDl','rdl','hip','circ','granjero','curlVacia'],
     over:{rdl:{sets:2,reps:6,s27:100},hip:{sets:2},granjero:{sets:2}}},
   w1ano:{name:'Año Nuevo: trote y core',time:'~50 min',pre:'Todo al aire libre o en casa, sin pesas.',items:['tirada','plCurl','plPlancha','plPlLat','plDead','movHip']},
   w1torsoB:{name:'Torso B: 1RM de fondos',time:'~60 min',pre:'Va el miércoles para tener todos los RM antes del 1 de enero. Series mezcladas como en el bloque A, con una serie menos; el 1RM de fondos con lastre va después, con los hombros ya calientes.',
@@ -744,9 +746,9 @@ Object.assign(SESS, {
     items:['calHom','domBW','fonBW','hs5','curlInc','triOver','curlPred','rueda8','stepup','movHip'],
     pairs:[{a:'domBW',b:'fonBW',note:'Alterna una serie de dominadas con una de fondos, y descansa.'},{a:'curlInc',b:'triOver',note:'Alterna una serie de curl inclinado con una de tríceps, y descansa.'},{a:'curlPred',b:'rueda8',note:'Alterna una serie de curl predicador con una de rueda, y descansa.'}]},
   calidad27:{name:'Calidad de carrera',slot:'AM',time:'~40 min',pre:'10 min de trote suave antes y 5 min después. Al aire libre, en pasto o tierra.',items:d => [qKey(d)]},
-  piernaB27:{name:'Pierna B',slot:'AM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque y el push press, rápidos y sin llegar al límite.',
-    items:['kneeBlock','snatch','pp','dl','rdl','hip','granjero'],
-    over:{pp:{sets:3},rdl:{sets:3,reps:6,s27:100}}},
+  piernaB27:{name:'Pierna B',slot:'AM',time:'~75 min',pre:'Peso muerto convencional. Bloque de rodilla en vez del calentamiento general; el arranque, rápido y sin llegar al límite. El circuito fuerza-cardio va casi al final y reemplaza las series de push press.',
+    items:['kneeBlock','snatch','dl','rdl','hip','circ','granjero'],
+    over:{rdl:{sets:3,reps:6,s27:100}}},
   torsoB27:{name:'Torso B',time:'~60 min',pre:'Series mezcladas, como en el Torso A. La última serie de fondos y de curl puede ir al fallo.',
     items:['calHom','militar','supinas','bancaP','remoM','fondos','curlB','pallof'],
     over:{militar:{s27:45},supinas:{sets:3,reps:7,repsLabel:'6–8',s27:15}},
@@ -983,6 +985,7 @@ function exFor(k, date, sk){
   if (ov && ov.pct != null && RMK[k] && !pg) x = Object.assign({}, x, {planKg:r25(rmBase(RMK[k]) * ov.pct, k === 'dl'), base:rmBase(RMK[k])});
   if (x.sets && !x.fixed && !pg) {
     const ph = phaseOf(date);
+    if (k === 'circ' && ph === 'pre' && planWeek(date) >= 5) x = Object.assign({}, x, {sets:4});
     if (ph === 'pre' && LIGHT_WEEKS.includes(planWeek(date)) && x.sets >= 3) x = Object.assign({}, x, {sets:x.sets - 1});
     else if (ph === 'post21k') x = Object.assign({}, x, {sets:Math.max(1, Math.round(x.sets * 0.6))});
   }
